@@ -441,6 +441,9 @@ main {
 .today-card h2 { margin: 0 0 6px; font-size: var(--text-large); }
 .today-card p, .home-card p { margin: 0 0 4px; color: #6b7280; }
 
+/* "No classes today." sits on the gray panel, so it needs a darker gray to stay easy to read (4.5:1 contrast) */
+.today-list .empty-note { color: #4b5563; }
+
 /* Home, top part: a centered column with space above and below, like most sites' front pages */
 .home-hero {
     max-width: 640px;
@@ -487,8 +490,6 @@ main {
     flex-direction: column;
     gap: 14px;
 }
-
-.auth-card form p { margin: 0; }
 
 /* Text boxes fill the card, with the same border as the Courses form */
 .auth-card input {

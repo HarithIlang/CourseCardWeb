@@ -7,7 +7,7 @@
             <h1>Sign up</h1>
             <form method="POST">
                 {% csrf_token %}   {# security token Django requires on every form that sends data #}
-                {{ form.as_p }}   {# draws the username and two password boxes, with the password rules under them #}
+                {{ form.as_div }}   {# draws the username and two password boxes, each hint above its box #}
                 <button type="submit" class="btn btn-dark">Sign up</button>
             </form>
             <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
