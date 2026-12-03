@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{# Sign up page: the form for creating a new student account. #}
+{# Reached at the signup/ address; the signup_page view in views.py checks the form and saves the user. #}
+
+{% block content %}
+    <h1>Sign up</h1>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Sign up</button>
+    </form>
+{% endblock %}

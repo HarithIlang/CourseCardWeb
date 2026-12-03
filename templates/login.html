@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{# Log in page: the username and password form, checked by Django's LoginView. #}
+{# Reached at the login/ address set up in urls.py. #}
+
+{% block content %}
+    <h1>Log in</h1>
+    {# LoginView (set up in urls.py) passes the username and password form to this page as "form" #}
+    <form method="POST">
+        {# Security token Django requires on every form that sends data #}
+        {% csrf_token %}
+        {# Draws the username and password boxes, each in its own paragraph #}
+        {{ form.as_p }}
+        <button type="submit">Log in</button>
+    </form>
+    <p>Don't have an account yet? <a href="{% url 'signup' %}">Sign up</a></p>
+{% endblock %}

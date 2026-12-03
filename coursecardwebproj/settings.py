@@ -105,7 +105,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/New_York'  # New York time, so "today" changes at midnight for CSI students
 
 USE_I18N = True
 
@@ -126,3 +126,9 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# Log in system: where Django sends people
+LOGIN_URL = 'login'           # where visitors go when they open a page that requires a log in
+LOGIN_REDIRECT_URL = 'today'  # where to go right after logging in
+LOGOUT_REDIRECT_URL = 'home'  # where to go right after logging out

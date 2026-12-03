@@ -1,3 +1,5 @@
+{# Base template: the layout every page shares (page head, top bar with links, main area). #}
+{# Each page fills in the content block; the styles come from static/css/style.css. #}
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -10,9 +12,22 @@
     <header>
         <a href="{% url 'home' %}"><strong>CourseCard</strong></a>
         <nav>
-            <a href="{% url 'today' %}">Today</a>
-            <a href="{% url 'courses' %}">Courses</a>
-            <a href="{% url 'calendar' %}">Calendar</a>
+            {% if user.is_authenticated %}
+                {# Logged in: the main pages, the student's username and a log out button #}
+                <a href="{% url 'today' %}">Today</a>
+                <a href="{% url 'courses' %}">Courses</a>
+                <a href="{% url 'calendar' %}">Calendar</a>
+                <span>{{ user.username }}</span>
+                {# Django only accepts a POST for logging out, so this is a form with a button, not a link #}
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Log out</button>
+                </form>
+            {% else %}
+                {# Logged out: only the log in and sign up links #}
+                <a href="{% url 'login' %}">Log in</a>
+                <a href="{% url 'signup' %}">Sign up</a>
+            {% endif %}
         </nav>
     </header>
 
