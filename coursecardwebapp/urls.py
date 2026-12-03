@@ -3,6 +3,7 @@
 from django.urls import path
 from . import views
 from django.contrib.auth import views as auth_views   # Django's built-in log in and log out views
+from django.views.generic import TemplateView   # built-in view that just shows a template, no Python function needed
 
 # name= is what links and redirects use, so each address is written only once
 urlpatterns = [
@@ -17,6 +18,9 @@ urlpatterns = [
 
     # Log out: Django's built-in LogoutView, which only accepts a button press (POST), not a plain link
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+
+    # Forgot password: not built yet, so it only shows a "Coming soon" page
+    path('forgot-password/', TemplateView.as_view(template_name='forgot_password.html'), name='forgot_password'),
 
     # Course pages: list, details, edit and delete
     path('courses/', views.courses_page, name='courses'),
