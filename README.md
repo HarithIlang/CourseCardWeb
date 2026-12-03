@@ -1,8 +1,51 @@
 # CourseCardWeb
 
-CSC 226 final project at CSI: a website where students save their class schedule, rooms, professors, and office hours in one place.
+**CourseCard** is a website where college students keep their class schedule, rooms, professors and office hours in one place. It is our final project for CSC 226 (Web Database Applications) at the College of Staten Island, Fall 2026.
 
-Built with Python + Django, plain HTML + CSS pages, and a SQLite database. These steps are for **Windows 10 and 11** and use **VS Code**.
+## What it does
+
+- **Sign up, log in and log out.** Each student only sees their own courses.
+- **Courses page:** add, view, edit and delete a course: its code and name, meeting days and times, building and room, professor, and the professor's office hours and office.
+- **Today page:** the classes that meet today, earliest first.
+- **Coming soon:** a weekly Calendar page and a Forgot password page are placeholders for now.
+
+## Team
+
+- **Harith** ([HarithIlang](https://github.com/HarithIlang)): project setup, the course table, sign up, log in and log out, the welcome page, the Today page, the top bar and the placeholder pages.
+- **Stefanos** ([StefA2001](https://github.com/StefA2001)): the Courses page (adding, viewing, editing and deleting courses, the meeting-days dropdown and the checks on the course form).
+
+## Built with
+
+Python 3.14, Django 6.1.3 and a SQLite database. The pages are HTML and CSS, with a little JavaScript on the Courses page (the meeting-days dropdown and a confirm box before deleting).
+
+## Where things are
+
+| File or folder | What it holds |
+|---|---|
+| `coursecardwebapp/models.py` | The course table in the database |
+| `coursecardwebapp/views.py` | One function per page |
+| `coursecardwebapp/urls.py` | Which address opens which page |
+| `coursecardwebapp/forms.py` | The course form and its checks |
+| `templates/` | The HTML pages (`base.html` is the layout every page shares) |
+| `static/css/style.css` | The look of every page |
+| `static/js/courses.js` | The meeting-days dropdown on the Courses page |
+| `coursecardwebproj/settings.py` | Project settings: apps, database, time zone and the log in pages |
+
+---
+
+# Run it on your computer
+
+**Quick start** (if you already have Python 3.12 to 3.15): in the project folder, run these one at a time, then open http://127.0.0.1:8000/
+
+```
+python -m venv venv
+venv\Scripts\activate
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+The full steps below are for **Windows 10 and 11** and use **VS Code**.
 
 ## Pick your path
 
@@ -23,7 +66,7 @@ python --version
 
 - If it says **Python 3.12, 3.13, 3.14 or 3.15**, you are done. Go to Step 2.
 - If it says "Python was not found", opens the Microsoft Store, or shows a number lower than 3.12, install Python:
-    1. Go to https://www.python.org/downloads/release/python-31410/ (Python 3.14.10, the version this project was built with).
+    1. Go to https://www.python.org/downloads/release/python-31410/ (Python 3.14.10, the newest 3.14 release. The project was built with Python 3.14).
     2. Scroll to the Files table, click **Windows installer (64-bit)**, and run it.
     3. On the first screen, tick the box at the bottom that says **Add python.exe to PATH**. Then click **Install Now**. (This box is how VS Code finds Python later.)
     4. Close the black window, open a new one, and run `python --version` again. You should see `Python 3.14.10`.
@@ -97,7 +140,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 python -m pip install -r requirements.txt
 ```
 
-The last line should say `Successfully installed Django-6.1.3 ...`
+The last line should start with `Successfully installed` and list Django 6.1.3.
 
 **5d. Build the database:**
 
@@ -117,15 +160,40 @@ python manage.py runserver
 
 Leave the terminal open. Hold **Ctrl** and click the `http://127.0.0.1:8000/` link in the terminal, or type that address into a browser.
 
-You should see the **CourseCard welcome page** with a dark menu bar at the top. The menu links (Today, Courses, Calendar) open placeholder pages that we are still building.
+You should see the **CourseCard welcome page**, with **Log in** and **Sign up** in the dark bar at the top. "Try it out" below shows what to do next.
 
 To stop the site: click inside the terminal and press **Ctrl+C**. (If it doesn't stop, click the trash can icon at the top of the terminal, then open a new terminal.)
 
 ---
 
-## Optional: add a test course
+## Try it out
 
-Your database starts empty, so to see courses you add one yourself in Django's built-in admin page. You only make the admin account once.
+Your database starts empty, so make an account first. It only lives on your own PC.
+
+1. Click **Sign up**, pick a username and a password, and click **Sign up**. Then log in with them.
+2. You land on the **Today** page. It stays empty until you add courses.
+3. Click **Courses** in the top bar. Fill in the **Add Course** box and click **Add**. Add a course that meets today to see it on the Today page.
+4. Click a course to see its details, or use its **Edit** and **Delete** buttons.
+
+The **Calendar** tab and the **Forgot your password?** link open "Coming soon" pages. They are not built yet.
+
+---
+
+## Forgot a password?
+
+The site cannot reset passwords by email yet. To give an account a new password, stop the site (Ctrl+C) and run this, with the real username in place of `theusername`:
+
+```
+python manage.py changepassword theusername
+```
+
+Type the new password twice. You will not see anything while you type it. That is normal.
+
+---
+
+## Optional: Django's admin page
+
+Django has a built-in admin page where you can see and edit every account and course. You only make the admin account once.
 
 1. Stop the site (Ctrl+C), then run:
 
@@ -135,7 +203,7 @@ python manage.py createsuperuser
 
 2. Type a username. You can leave the email blank (just press Enter). Then type a password. You will not see anything while you type it. That is normal. If it warns that the password is too short or too common, type `y` to keep it. This account only lives on your own PC.
 3. Run `python manage.py runserver` again and open http://127.0.0.1:8000/admin/ in a browser. Log in with the account you just made.
-4. Click **Courses**, then **Add course**. Fill in the boxes, choose yourself in the **User** box, and click **Save**.
+4. Click **Courses** or **Users** to see and edit what is saved.
 
 ---
 
@@ -217,7 +285,7 @@ The site is already running in another terminal (stop it there), or another prog
 **The browser says it can't connect**
 The site isn't running. Look at the terminal: it must still be open, with no error. If you closed it, redo Step 6 (turn the box on first).
 
-**`You have 18 unapplied migration(s)` in the terminal**
+**`You have ... unapplied migration(s)` in the terminal**
 You skipped the database step. Run `python manage.py migrate`.
 
 **Things act strangely after moving or copying the folder**
@@ -231,4 +299,5 @@ Click **Fetch origin**, then **Pull origin**, then **Push origin** again. If it 
 ## Notes
 
 - Built and tested with Python 3.14. Django 6.1.3 supports Python 3.12 to 3.15.
+- This is a class project for running on your own computer. Its settings (`DEBUG = True` and the secret key in `settings.py`) are for local use only and are not safe for a public website.
 - No VS Code? Command Prompt works too. Open the project folder in File Explorer, click the address bar, type `cmd`, press Enter, and use the same commands from Step 5. In Command Prompt, Step 5b needs no policy change.
