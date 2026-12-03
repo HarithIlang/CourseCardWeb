@@ -9,7 +9,7 @@
             {% if next %}<p>Please log in to see that page.</p>{% endif %}
             <form method="POST">
                 {% csrf_token %}   {# security token Django requires on every form that sends data #}
-                {{ form.as_p }}   {# draws the username and password boxes, each in its own paragraph #}
+                {{ form.as_div }}   {# draws the username and password boxes, each in its own block #}
                 <button type="submit" class="btn btn-dark">Log in</button>
             </form>
             <p><a href="{% url 'forgot_password' %}">Forgot your password?</a></p>

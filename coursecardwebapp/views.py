@@ -8,7 +8,7 @@ from .models import Course
 from django.contrib.auth.decorators import login_required, user_passes_test   # built-in page guards (@ lines)
 from django.utils import timezone   # Django's timezone helper: the current time in the project's TIME_ZONE
 
-# --- Harith's pages ---
+# --- Pages: welcome, Today and Sign up ---
 # A guard for pages meant only for visitors: anyone logged in fails the test and is sent to Today (no ?next= added)
 logged_out_only = user_passes_test(lambda user: user.is_anonymous, 'today', redirect_field_name=None)
 
