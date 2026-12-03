@@ -11,6 +11,12 @@ body {
     font-family: Arial, Helvetica, sans-serif;
     font-size: var(--text-normal);
     color: #111827;
+    /* Two rows: the top bar keeps its height, the page area takes the rest of the window.
+       100vh = the window's height, minus 16px for the browser's own 8px gap above and below */
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 100%;    /* one full-width column, so wide content can't push the page sideways on phones */
+    min-height: calc(100vh - 16px);
 }
 
 /* Buttons and boxes do not copy the page font by themselves, so tell them to */
@@ -413,6 +419,8 @@ main {
     background-color: #f3f4f6;
     border-radius: 12px;
     padding: 20px;
+    height: 100%;              /* reaches the bottom of the window, even when the content is short */
+    box-sizing: border-box;    /* the padding counts inside that height, so it never overflows */
 }
 
 .page-panel h1 { margin-top: 0; font-size: var(--text-title); }
