@@ -1,21 +1,23 @@
 {% extends 'base.html' %}
-{# Today page: shows the logged in student's classes that meet today, earliest first. #}
-{# The view today_page in views.py sends in "now" (the current date and time) and "classes" (today's courses). #}
+{# Today page: the logged-in student's courses that meet today, earliest first (sent in by today_page in views.py) #}
 
 {% block content %}
-    <h1>Today</h1>
-    {# l = full weekday name, F = full month name, j = day number with no leading zero #}
-    <p>{{ now|date:"l, F j" }}</p>
+    <div class="page-panel">
+        <h1>Today</h1>
+        <p>{{ now|date:"l, F j" }}</p>   {# l = weekday name, F = month name, j = day number (2, not 02) #}
 
-    {# One card for each class in the list; the empty part shows when the list has no classes #}
-    {% for course in classes %}
-        <article>
-            <h2>{{ course.code }}: {{ course.name }}</h2>
-            <p>{{ course.startTime|time:"g:i A" }} to {{ course.endTime|time:"g:i A" }}</p>
-            <p>Building {{ course.building }}, room {{ course.room }}</p>
-            <p>Professor {{ course.professorName }}</p>
-        </article>
-    {% empty %}
-        <p>No classes today.</p>
-    {% endfor %}
+        <div class="today-list">
+            {% for course in courses %}   {# one card per course; the empty part shows when the list is empty #}
+                <article class="today-card">
+                    <h2>{{ course.code }}: {{ course.name }}</h2>
+                    <p>{{ course.startTime|time:"g:i A" }} to {{ course.endTime|time:"g:i A" }}</p>
+                    <p>Building {{ course.building }}, room {{ course.room }}</p>
+                    <p>Professor {{ course.professorName }}</p>
+                </article>
+            {% empty %}
+                <p class="empty-note">No classes today.
+                    <a href="{% url 'courses' %}">Go to Courses</a> to add or change them.</p>
+            {% endfor %}
+        </div>
+    </div>
 {% endblock %}

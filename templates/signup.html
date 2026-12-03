@@ -1,12 +1,16 @@
 {% extends 'base.html' %}
-{# Sign up page: the form for creating a new student account. #}
-{# Reached at the signup/ address; the signup_page view in views.py checks the form and saves the user. #}
+{# Sign up page (signup/ in urls.py): the signup_page view in views.py checks the form and saves the new student #}
 
 {% block content %}
-    <h1>Sign up</h1>
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Sign up</button>
-    </form>
+    <div class="page-panel">
+        <div class="auth-card">
+            <h1>Sign up</h1>
+            <form method="POST">
+                {% csrf_token %}   {# security token Django requires on every form that sends data #}
+                {{ form.as_p }}   {# draws the username and two password boxes, with the password rules under them #}
+                <button type="submit" class="btn btn-dark">Sign up</button>
+            </form>
+            <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+        </div>
+    </div>
 {% endblock %}

@@ -1,16 +1,7 @@
-"""
-WSGI config for coursecardwebproj project.
-
-It exposes the WSGI callable as a module-level variable named ``application``.
-
-For more information on this file, see
-https://docs.djangoproject.com/en/6.1/howto/deployment/wsgi/
-"""
+"""WSGI entry point: the `application` object that a web server uses to run the site."""
 
 import os
-
 from django.core.wsgi import get_wsgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'coursecardwebproj.settings')
-
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'coursecardwebproj.settings')   # which settings file to use
 application = get_wsgi_application()

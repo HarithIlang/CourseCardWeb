@@ -1,62 +1,43 @@
 """Views for the CourseCard app: one function per page.
-
-Each view receives the browser's request and returns the page to show,
-or sends the browser on to another page.
-"""
+Each takes the browser's request and returns the page to show, or sends the browser to another page."""
 
 from django.shortcuts import render, redirect, get_object_or_404
-# Bring in the form and the two day lists that are defined in forms.py
-from .forms import CourseForm, ALL_DAYS, SHORT_FORMS
-from django.contrib.auth.forms import UserCreationForm
-# built into Django: makes a username box and two password boxes, and checks them
+from .forms import CourseForm, SHORT_FORMS   # the course form, and the short day groups ('Mon - Fri', 'Mon - Sat')
+from django.contrib.auth.forms import UserCreationForm   # built-in form: a username, two passwords, and their checks
 from .models import Course
-from django.contrib.auth.decorators import login_required
-# Django's timezone helper: gives the current time in the project's TIME_ZONE
-from django.utils import timezone
-
-# Create your views here.
-def home(request):
-    return render(request, 'home.html')
+from django.contrib.auth.decorators import login_required, user_passes_test   # built-in page guards (@ lines)
+from django.utils import timezone   # Django's timezone helper: the current time in the project's TIME_ZONE
 
 # --- Harith's pages ---
-@login_required   # only logged in students can open this page; everyone else is sent to the log in page
+# A guard for pages meant only for visitors: anyone logged in fails the test and is sent to Today (no ?next= added)
+logged_out_only = user_passes_test(lambda user: user.is_anonymous, 'today', redirect_field_name=None)
+
+@logged_out_only   # logged-in students have no use for the welcome page
+def home_page(request):
+    return render(request, 'home.html')
+
+@login_required   # only logged-in students can open this page; everyone else is sent to the Log in page
 def today_page(request):
-    now = timezone.localtime()     # current date and time in New York time (TIME_ZONE in settings.py)
-    day_number = now.weekday()     # Python counts Monday = 0 ... Sunday = 6
+    now = timezone.localtime()    # current date and time in New York time (TIME_ZONE in settings.py)
+    today = now.strftime('%a')    # 'Mon', 'Tue' ... 'Sun'. The app has no Sunday, so on Sunday no course matches
+    # Build the list in one go: each of this student's courses (earliest first) that meets today.
+    # SHORT_FORMS turns 'Mon - Fri' and 'Mon - Sat' into a list of days; 'Tue, Thu' stays as text; "in" works on both
+    courses = [course for course in request.user.course_set.order_by('startTime')
+               if today in SHORT_FORMS.get(course.meetingDays, course.meetingDays)]
+    return render(request, 'today.html', {'now': now, 'courses': courses})
 
-    # The app only has Mon to Sat, so Sunday (6) means no classes
-    if day_number == 6:
-        today_name = None
-    else:
-        today_name = ALL_DAYS[day_number]    # 0 gives 'Mon', 1 gives 'Tue', 2 gives 'Wed' ...
-
-    todays_classes = []
-    # Only this student's courses, earliest class first
-    for course in Course.objects.filter(user=request.user).order_by('startTime'):
-        if course.meetingDays in SHORT_FORMS:    # saved as 'Mon - Fri' or 'Mon - Sat'
-            days = SHORT_FORMS[course.meetingDays]
-        else:                                    # saved like 'Tue, Thu': cut at commas, trim the spaces
-            days = [d.strip() for d in course.meetingDays.split(',')]
-        if today_name in days:                   # is today one of this course's days?
-            todays_classes.append(course)
-
-    return render(request, 'today.html', {'now': now, 'classes': todays_classes})
-
+@logged_out_only   # logged-in students already have an account
 def signup_page(request):
-    form = UserCreationForm()                 # an empty form, ready to show
-    if request.method == 'POST':              # POST = they pressed the Sign up button (GET = they just opened the page)
-        form = UserCreationForm(request.POST) # fill the form with what they typed
-        if form.is_valid():                   # is the username free? do the passwords match and look strong enough?
-            form.save()                       # creates the user in the database
-            return redirect('login')          # after signing up, send the new student to the log in page
-    return render(request, 'signup.html', {'form': form})  # show the page, with error messages if something was wrong
+    # Empty when they first open the page (GET); filled with what they typed after pressing Sign up (POST)
+    form = UserCreationForm(request.POST or None)
+    if form.is_valid():   # is the username free? do the passwords match and look strong enough?
+        form.save()   # creates the user in the database
+        return redirect('login')   # after signing up, send the new student to the Log in page
+    return render(request, 'signup.html', {'form': form})   # show the page, with error messages if something is wrong
 
 # --- Stefanos's page: one page with the add box, the course list and the selected course ---
+@login_required
 def courses_page(request, course_id=None):
-
-    # If the user is not logged in, show the "please log in" message
-    if not request.user.is_authenticated:
-        return render(request, 'courses.html', {'needs_login': True})
 
     # Only show the logged in student's courses, most recently added first
     # (each new course gets a higher id, so '-id' puts the newest at the top)
@@ -98,11 +79,8 @@ def course_details_page(request, course_id):
 
 
 # Same page, but this course's card opens up into a form so it can be changed
+@login_required
 def course_edit_page(request, course_id):
-
-    # If the user is not logged in, show the "please log in" message
-    if not request.user.is_authenticated:
-        return render(request, 'courses.html', {'needs_login': True})
 
     # Only let the owner edit the course; anyone else gets a 404 error
     course = get_object_or_404(Course, id=course_id, user=request.user)
@@ -135,11 +113,8 @@ def course_edit_page(request, course_id):
 
 
 # Deletes a course when the user clicks "Delete" (only on POST, so a plain link can't delete)
+@login_required
 def course_delete(request, course_id):
-
-    # If the user is not logged in, show the "please log in" message
-    if not request.user.is_authenticated:
-        return render(request, 'courses.html', {'needs_login': True})
 
     # Only let the owner delete the course; anyone else gets a 404 error
     course = get_object_or_404(Course, id=course_id, user=request.user)
@@ -151,6 +126,6 @@ def course_delete(request, course_id):
     return redirect('courses')
 
 
-# --- Not assigned yet ---
+# --- Calendar: not built yet, so it shows a "Coming soon" page ---
 def calendar_page(request):
     return render(request, 'calendar.html')

@@ -1,22 +1,45 @@
-/* Page header */
+/* Base look for every page: one font and four text sizes, so all pages match.
+   To make text bigger or smaller everywhere, change a size here. */
+:root {
+    --text-small: 14px;
+    --text-normal: 16px;
+    --text-large: 20px;
+    --text-title: 26px;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: var(--text-normal);
+    color: #111827;
+}
+
+/* Buttons and boxes do not copy the page font by themselves, so tell them to */
+button, input { font-family: inherit; }
+
+/* Top bar: the name on the left, tabs in the middle, username and Log out (or Log in and Sign up) on the right */
 header {
     background-color: #1f2937;
     color: white;
     padding: 12px 20px;
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+}
+
+header a { color: white; text-decoration: none; }
+
+header nav, .header-right {
+    display: flex;
     align-items: center;
     gap: 24px;
 }
 
-header a {
-    color: white;
-    text-decoration: none;
-}
-
-header nav {
-    display: flex;
-    gap: 16px;
-}
+/* Every tab gets an invisible line under it, so the text does not jump when one is underlined;
+   the tab of the page you are on is bold with a white line under it */
+header nav a { padding-bottom: 4px; border-bottom: 2px solid transparent; }
+header nav a.active { font-weight: bold; border-bottom-color: white; }
 
 /* Page layout */
 main {
@@ -27,8 +50,6 @@ main {
     background-color: #f3f4f6;
     border-radius: 12px;
     padding: 20px;
-    font-size: 24px;
-    font-family: Arial, Helvetica, sans-serif;
     color: #111827;
     display: grid;
     grid-template-columns: minmax(320px, 2fr) 3fr;
@@ -99,7 +120,7 @@ main {
 
 .input-card-top h2 {
     margin: 0;
-    font-size: 28px;
+    font-size: var(--text-large);
 }
 
 .input-card-buttons {
@@ -125,7 +146,7 @@ main {
 }
 
 .form-row label, .form-row .form-label {
-    font-size: 20px;
+    font-size: var(--text-small);
     font-weight: bold;
     color: #4b5563;
     margin-bottom: 4px;
@@ -133,7 +154,7 @@ main {
 
 .form-row input, .days-summary {
     padding: 7px 8px;
-    font-size: 23px;
+    font-size: var(--text-normal);
 }
 
 .form-row > input:hover, .days-summary:hover {
@@ -143,7 +164,7 @@ main {
 
 .form-error {
     color: #b91c1c;
-    font-size: 20px;
+    font-size: var(--text-small);
     margin: 4px 0 0;
 }
 
@@ -174,7 +195,7 @@ main {
     gap: 10px;
     padding: 6px 8px;
     border-radius: 4px;
-    font-size: 21px;
+    font-size: var(--text-small);
     cursor: pointer;
 }
 
@@ -199,7 +220,7 @@ main {
     padding: 7px 14px;
     border-radius: 6px;
     border: 1px solid transparent;
-    font-size: 22px;
+    font-size: var(--text-normal);
     font-weight: bold;
     text-decoration: none;
     cursor: pointer;
@@ -251,7 +272,7 @@ main {
 }
 
 .course-card-code {
-    font-size: 27px;
+    font-size: var(--text-large);
     font-weight: bold;
 }
 
@@ -260,7 +281,7 @@ main {
 }
 
 .course-card-time {
-    font-size: 21px;
+    font-size: var(--text-small);
     color: #6b7280;
 }
 
@@ -291,7 +312,7 @@ main {
 
 .details-header h2 {
     margin: 0 0 6px;
-    font-size: 34px;
+    font-size: var(--text-title);
 }
 
 .details-time {
@@ -301,7 +322,7 @@ main {
 
 .details-professor {
     text-align: right;
-    font-size: 26px;
+    font-size: var(--text-large);
 }
 
 .details-header .details-label {
@@ -309,7 +330,7 @@ main {
 }
 
 .details-label {
-    font-size: 19px;
+    font-size: var(--text-small);
     font-weight: bold;
     color: #6b7280;
     margin-bottom: 4px;
@@ -329,7 +350,7 @@ main {
 
 .detail-group-title {
     margin: 0 0 4px;
-    font-size: 22px;
+    font-size: var(--text-normal);
     color: #1f2937;
 }
 
@@ -343,14 +364,14 @@ main {
 }
 
 .detail-value {
-    font-size: 23px;
+    font-size: var(--text-normal);
     font-weight: 600;
     color: #111827;
     text-align: right;
 }
 
 .detail-empty {
-    font-size: 21px;
+    font-size: var(--text-small);
     font-weight: normal;
     color: #9ca3af;
 }
@@ -383,3 +404,169 @@ main {
         flex-direction: column;
     }
 }
+
+
+/* ===== Today, Home, Log in and Sign up pages ===== */
+
+/* Light gray panel around the page content, like the Courses page */
+.page-panel {
+    background-color: #f3f4f6;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.page-panel h1 { margin-top: 0; font-size: var(--text-title); }
+
+/* White box with a thin border, shared by the Today cards, welcome cards, Log in / Sign up box and Calendar lock box */
+.today-card, .home-card, .auth-card, .locked-message {
+    background-color: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    transition: border-color 0.2s ease;
+}
+
+/* The border turns dark when the mouse is over a class card */
+.today-card:hover { border-color: #1f2937; }
+
+/* Today: the class cards stack in one column with a gap between them */
+.today-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 720px;
+}
+
+.today-card h2 { margin: 0 0 6px; font-size: var(--text-large); }
+.today-card p, .home-card p { margin: 0 0 4px; color: #6b7280; }
+
+/* Home, top part: a centered column with space above and below, like most sites' front pages */
+.home-hero {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 24px 0 40px;
+    text-align: center;
+}
+
+/* Extra space between the lines of the intro, so it is easy to read (only the text, so a wrapped title stays tight) */
+.home-hero p { line-height: 1.6; }
+
+/* The two buttons sit side by side in the middle, with space between them */
+.home-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* Home, What you can do: as many 250px-wide columns as fit (3 on a laptop, 1 on a phone), centered */
+.home-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+    max-width: 960px;
+    margin: 0 auto 24px;
+}
+
+/* The title stretches across all the columns (1 / -1 = first line to last line), so it sits above the cards */
+.home-features h2 {
+    grid-column: 1 / -1;
+    margin: 0 0 4px;
+    text-align: center;
+    font-size: var(--text-large);
+}
+
+/* Card titles are a step smaller than the section title above them */
+.home-card h3 { margin: 0 0 6px; font-size: var(--text-normal); }
+
+/* Log in and Sign up: the card is centered and the boxes stack in one column */
+.auth-card { max-width: 420px; margin: 0 auto; }
+
+.auth-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.auth-card form p { margin: 0; }
+
+/* Text boxes fill the card, with the same border as the Courses form */
+.auth-card input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 8px;
+    font-size: var(--text-normal);
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+}
+
+/* Hints under a box (and the password rules list) are small and gray; error messages are red */
+.helptext, .auth-card ul { font-size: var(--text-small); color: #6b7280; }
+.auth-card .errorlist { color: #b91c1c; }
+
+/* The password rules on Sign up come out as a plain list: small, gray and close to the box above */
+.auth-card ul { margin: 0; padding-left: 20px; }
+
+/* ===== Calendar page: a faded week with a "Coming soon" lock on top, like a locked feature on other sites ===== */
+
+/* The lock box is placed on top of the preview, so this box is the reference for its position */
+.locked { position: relative; }
+
+/* A fake week of six day columns, blurred so it cannot be read but still shows what is coming */
+.locked-preview {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    padding: 16px;
+    background-color: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    filter: blur(3px);
+    opacity: 0.6;
+}
+
+.preview-day h3 {
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: var(--text-normal);
+}
+
+.preview-block {
+    height: 60px;
+    margin-bottom: 10px;
+    background-color: #1f2937;
+    border-radius: 8px;
+}
+
+.preview-block.tall { height: 110px; }
+
+/* Covers the whole preview and puts the lock box in the middle */
+.locked-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.locked-message {
+    text-align: center;
+    border-radius: 12px;
+    padding: 24px 32px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* Round dark badge that holds the lock */
+.locked-badge {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: #1f2937;
+    font-size: var(--text-large);
+}
+
+.locked-message h2 { margin: 12px 0 6px; font-size: var(--text-large); }
+.locked-message p { margin: 0; color: #6b7280; }

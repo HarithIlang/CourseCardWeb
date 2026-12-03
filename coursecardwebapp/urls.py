@@ -1,23 +1,19 @@
-"""Web addresses for the CourseCard app.
-
-Connects each address (like /signup/ or /login/) to the view that builds that page,
-and gives each one a name that links and redirects can use.
-"""
+"""Web addresses for the CourseCard app: each path connects an address (like /signup/) to the view for it."""
 
 from django.urls import path
 from . import views
-# Django's built-in log in and log out views
-from django.contrib.auth import views as auth_views
+from django.contrib.auth import views as auth_views   # Django's built-in log in and log out views
 
-# Each path connects a web address to a view function.
-# The name is used by links and redirects so the address only has to be written once.
+# name= is what links and redirects use, so each address is written only once
 urlpatterns = [
-    path('', views.home, name='home'),
+    path('', views.home_page, name='home'),
     path('today/', views.today_page, name='today'),
     path('signup/', views.signup_page, name='signup'),
 
-    # Log in page: Django's built-in LoginView, shown with our own login.html template
-    path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
+    # Log in page: Django's built-in LoginView with our login.html.
+    # redirect_authenticated_user=True sends students who are already logged in to Today
+    path('login/', auth_views.LoginView.as_view(template_name='login.html', redirect_authenticated_user=True),
+         name='login'),
 
     # Log out: Django's built-in LogoutView, which only accepts a button press (POST), not a plain link
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),

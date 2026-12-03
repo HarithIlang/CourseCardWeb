@@ -1,16 +1,18 @@
 {% extends 'base.html' %}
-{# Log in page: the username and password form, checked by Django's LoginView. #}
-{# Reached at the login/ address set up in urls.py. #}
+{# Log in page: Django's LoginView (see urls.py) checks the username and password, and sends the form in as "form" #}
 
 {% block content %}
-    <h1>Log in</h1>
-    {# LoginView (set up in urls.py) passes the username and password form to this page as "form" #}
-    <form method="POST">
-        {# Security token Django requires on every form that sends data #}
-        {% csrf_token %}
-        {# Draws the username and password boxes, each in its own paragraph #}
-        {{ form.as_p }}
-        <button type="submit">Log in</button>
-    </form>
-    <p>Don't have an account yet? <a href="{% url 'signup' %}">Sign up</a></p>
+    <div class="page-panel">
+        <div class="auth-card">
+            <h1>Log in</h1>
+            {# next = the page they tried to open before logging in, like /login/?next=/today/ #}
+            {% if next %}<p>Please log in to see that page.</p>{% endif %}
+            <form method="POST">
+                {% csrf_token %}   {# security token Django requires on every form that sends data #}
+                {{ form.as_p }}   {# draws the username and password boxes, each in its own paragraph #}
+                <button type="submit" class="btn btn-dark">Log in</button>
+            </form>
+            <p>Don't have an account yet? <a href="{% url 'signup' %}">Sign up</a></p>
+        </div>
+    </div>
 {% endblock %}
