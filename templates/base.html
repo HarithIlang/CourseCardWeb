@@ -1,19 +1,44 @@
+{# Base template: the layout every page shares (page head, top bar, main area). #}
+{# Each page fills in the content block; the styles come from static/css/style.css. #}
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">   {# fits the page to phone screens #}
     <title>CourseCard</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
     <header>
-        <a href="{% url 'home' %}"><strong>CourseCard</strong></a>
-        <nav>
-            <a href="{% url 'today' %}">Today</a>
-            <a href="{% url 'courses' %}">Courses</a>
-            <a href="{% url 'calendar' %}">Calendar</a>
-        </nav>
+        {% if user.is_authenticated %}
+            {# Logged in: the name (not a link; the tabs do that job), the tabs, then the username and Log out #}
+            {# page = the name of the page you are on (the name= in urls.py), used to underline its tab. #}
+            {# 'course' in page matches courses, course_details and course_edit, so the Courses tab stays underlined #}
+            {% with page=request.resolver_match.url_name %}
+                <strong>CourseCard</strong>
+                <nav>
+                    <a href="{% url 'today' %}"{% if page == 'today' %} class="active"{% endif %}>Today</a>
+                    <a href="{% url 'courses' %}"{% if 'course' in page %} class="active"{% endif %}>Courses</a>
+                    <a href="{% url 'calendar' %}"{% if page == 'calendar' %} class="active"{% endif %}>Calendar</a>
+                </nav>
+                <div class="header-right">
+                    <span>{{ user.username }}</span>
+                    {# Django only accepts a POST for logging out, so this is a form with a button, not a link #}
+                    <form method="POST" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-light">Log out</button>
+                    </form>
+                </div>
+            {% endwith %}
+        {% else %}
+            {# Logged out: the name links to the welcome page; Log in and a Sign up button are on the right #}
+            <a href="{% url 'home' %}"><strong>CourseCard</strong></a>
+            <div class="header-right">
+                <a href="{% url 'login' %}">Log in</a>
+                <a href="{% url 'signup' %}" class="btn btn-light">Sign up</a>
+            </div>
+        {% endif %}
     </header>
 
     <main>

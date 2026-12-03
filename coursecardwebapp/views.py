@@ -1,21 +1,43 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from .forms import CourseForm
-from .models import Course
+"""Views for the CourseCard app: one function per page.
+Each takes the browser's request and returns the page to show, or sends the browser to another page."""
 
-# Create your views here.
-def home(request):
-    return render(request, 'home.html')
+from django.shortcuts import render, redirect, get_object_or_404
+from .forms import CourseForm, SHORT_FORMS   # the course form, and the short day groups ('Mon - Fri', 'Mon - Sat')
+from django.contrib.auth.forms import UserCreationForm   # built-in form: a username, two passwords, and their checks
+from .models import Course
+from django.contrib.auth.decorators import login_required, user_passes_test   # built-in page guards (@ lines)
+from django.utils import timezone   # Django's timezone helper: the current time in the project's TIME_ZONE
 
 # --- Harith's pages ---
+# A guard for pages meant only for visitors: anyone logged in fails the test and is sent to Today (no ?next= added)
+logged_out_only = user_passes_test(lambda user: user.is_anonymous, 'today', redirect_field_name=None)
+
+@logged_out_only   # logged-in students have no use for the welcome page
+def home_page(request):
+    return render(request, 'home.html')
+
+@login_required   # only logged-in students can open this page; everyone else is sent to the Log in page
 def today_page(request):
-    return render(request, 'today.html')
+    now = timezone.localtime()    # current date and time in New York time (TIME_ZONE in settings.py)
+    today = now.strftime('%a')    # 'Mon', 'Tue' ... 'Sun'. The app has no Sunday, so on Sunday no course matches
+    # Build the list in one go: each of this student's courses (earliest first) that meets today.
+    # SHORT_FORMS turns 'Mon - Fri' and 'Mon - Sat' into a list of days; 'Tue, Thu' stays as text; "in" works on both
+    courses = [course for course in request.user.course_set.order_by('startTime')
+               if today in SHORT_FORMS.get(course.meetingDays, course.meetingDays)]
+    return render(request, 'today.html', {'now': now, 'courses': courses})
+
+@logged_out_only   # logged-in students already have an account
+def signup_page(request):
+    # Empty when they first open the page (GET); filled with what they typed after pressing Sign up (POST)
+    form = UserCreationForm(request.POST or None)
+    if form.is_valid():   # is the username free? do the passwords match and look strong enough?
+        form.save()   # creates the user in the database
+        return redirect('login')   # after signing up, send the new student to the Log in page
+    return render(request, 'signup.html', {'form': form})   # show the page, with error messages if something is wrong
 
 # --- Stefanos's page: one page with the add box, the course list and the selected course ---
+@login_required
 def courses_page(request, course_id=None):
-
-    # If the user is not logged in, show the "please log in" message
-    if not request.user.is_authenticated:
-        return render(request, 'courses.html', {'needs_login': True})
 
     # Only show the logged in student's courses, most recently added first
     # (each new course gets a higher id, so '-id' puts the newest at the top)
@@ -57,11 +79,8 @@ def course_details_page(request, course_id):
 
 
 # Same page, but this course's card opens up into a form so it can be changed
+@login_required
 def course_edit_page(request, course_id):
-
-    # If the user is not logged in, show the "please log in" message
-    if not request.user.is_authenticated:
-        return render(request, 'courses.html', {'needs_login': True})
 
     # Only let the owner edit the course; anyone else gets a 404 error
     course = get_object_or_404(Course, id=course_id, user=request.user)
@@ -94,11 +113,8 @@ def course_edit_page(request, course_id):
 
 
 # Deletes a course when the user clicks "Delete" (only on POST, so a plain link can't delete)
+@login_required
 def course_delete(request, course_id):
-
-    # If the user is not logged in, show the "please log in" message
-    if not request.user.is_authenticated:
-        return render(request, 'courses.html', {'needs_login': True})
 
     # Only let the owner delete the course; anyone else gets a 404 error
     course = get_object_or_404(Course, id=course_id, user=request.user)
@@ -110,6 +126,6 @@ def course_delete(request, course_id):
     return redirect('courses')
 
 
-# --- Not assigned yet ---
+# --- Calendar: not built yet, so it shows a "Coming soon" page ---
 def calendar_page(request):
     return render(request, 'calendar.html')

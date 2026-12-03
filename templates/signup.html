@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{# Sign up page (signup/ in urls.py): the signup_page view in views.py checks the form and saves the new student #}
+
+{% block content %}
+    <div class="page-panel">
+        <div class="auth-card">
+            <h1>Sign up</h1>
+            <form method="POST">
+                {% csrf_token %}   {# security token Django requires on every form that sends data #}
+                {{ form.as_p }}   {# draws the username and two password boxes, with the password rules under them #}
+                <button type="submit" class="btn btn-dark">Sign up</button>
+            </form>
+            <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+        </div>
+    </div>
+{% endblock %}

@@ -1,16 +1,7 @@
-"""
-ASGI config for coursecardwebproj project.
-
-It exposes the ASGI callable as a module-level variable named ``application``.
-
-For more information on this file, see
-https://docs.djangoproject.com/en/6.1/howto/deployment/asgi/
-"""
+"""ASGI entry point: the `application` object that an async web server uses to run the site."""
 
 import os
-
 from django.core.asgi import get_asgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'coursecardwebproj.settings')
-
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'coursecardwebproj.settings')   # which settings file to use
 application = get_asgi_application()

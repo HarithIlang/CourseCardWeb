@@ -1,6 +1,39 @@
 {% extends 'base.html' %}
+{# Calendar page: not built yet, so a faded week sits under a "Coming soon" lock, like locked features on other sites #}
 
 {% block content %}
-    <h1>Calendar</h1>
-    <p>Placeholder: nobody is assigned to this page yet.</p>
+    <div class="page-panel">
+        <h1>Calendar</h1>
+        <div class="locked">
+            {# A fake week to show what is coming; aria-hidden keeps screen readers from reading it #}
+            <div class="locked-preview" aria-hidden="true">
+                <div class="preview-day">
+                    <h3>Mon</h3><div class="preview-block"></div><div class="preview-block tall"></div>
+                </div>
+                <div class="preview-day">
+                    <h3>Tue</h3><div class="preview-block tall"></div><div class="preview-block"></div>
+                </div>
+                <div class="preview-day">
+                    <h3>Wed</h3><div class="preview-block"></div><div class="preview-block"></div>
+                </div>
+                <div class="preview-day">
+                    <h3>Thu</h3><div class="preview-block tall"></div>
+                </div>
+                <div class="preview-day">
+                    <h3>Fri</h3><div class="preview-block"></div><div class="preview-block tall"></div>
+                </div>
+                <div class="preview-day">
+                    <h3>Sat</h3><div class="preview-block"></div>
+                </div>
+            </div>
+
+            <div class="locked-overlay">
+                <div class="locked-message">
+                    <span class="locked-badge">🔒</span>
+                    <h2>Coming soon</h2>
+                    <p>See your whole week of classes in one calendar.</p>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}

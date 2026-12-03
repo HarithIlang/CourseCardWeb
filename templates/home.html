@@ -1,17 +1,32 @@
 {% extends 'base.html' %}
+{# Home page: the welcome page at the site's main address, explaining what CourseCard is for. #}
 
 {% block content %}
-    <h1>Welcome to CourseCard</h1>
-    <p>Forgetting which building or room your class is in, or when your professor's office hours are? CourseCard keeps your classes, rooms and office hours in one place.</p>
+    <div class="page-panel">
+        <div class="home-hero">   {# the centered top part: the title, one sentence and the two main buttons #}
+            <h1>Welcome to CourseCard</h1>
+            <p>Can't remember which building and room your class is in, or when your professor's office hours are?
+               CourseCard keeps your classes, rooms and office hours in one place.</p>
+            <p class="home-buttons">
+                <a href="{% url 'signup' %}" class="btn btn-dark">Sign up</a>
+                <a href="{% url 'login' %}" class="btn btn-light">Log in</a>
+            </p>
+        </div>
 
-    <h2>What you can do</h2>
-
-    <ul>
-        <li>See your classes for today at a glance.</li>
-        <li>Keep a card for each course with its building, room, times and professor.</li>
-        <li>Save your professor's office hours and office location.</li>
-    </ul>
-
-    <h2>Get started</h2>
-    <p>Create an account to add your classes, or log in if you already have one.</p>
+        <div class="home-features">   {# a title over three white cards side by side (one per row on phones) #}
+            <h2>What you can do</h2>
+            <div class="home-card">
+                <h3>Today at a glance</h3>
+                <p>See today's classes with their times and rooms.</p>
+            </div>
+            <div class="home-card">
+                <h3>A card for each course</h3>
+                <p>Building, room, times and professor in one place.</p>
+            </div>
+            <div class="home-card">
+                <h3>Office hours saved</h3>
+                <p>Each professor's office hours and office location.</p>
+            </div>
+        </div>
+    </div>
 {% endblock %}

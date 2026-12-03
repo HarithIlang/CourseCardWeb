@@ -2,10 +2,6 @@
 {% load static %}
 
 {% block content %}
-    {% if needs_login %}
-        <h1>My Courses</h1>
-        <p>Please log in to see your courses. For now, log in at <a href="/admin/">/admin/</a>, then come back to this page.</p>
-    {% else %}
     <div class="courses-layout">
 
         <!-- Add Course -->
@@ -117,5 +113,4 @@
     </div>
 
     <script src="{% static 'js/courses.js' %}"></script>
-    {% endif %}
 {% endblock %}
