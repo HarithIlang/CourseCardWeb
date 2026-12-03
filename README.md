@@ -179,18 +179,6 @@ The **Calendar** tab and the **Forgot your password?** link open "Coming soon" p
 
 ---
 
-## Forgot a password?
-
-The site cannot reset passwords by email yet. To give an account a new password, stop the site (Ctrl+C) and run this, with the real username in place of `theusername`:
-
-```
-python manage.py changepassword theusername
-```
-
-Type the new password twice. You will not see anything while you type it. That is normal.
-
----
-
 ## Optional: Django's admin page
 
 Django has a built-in admin page where you can see and edit every account and course. You only make the admin account once.
@@ -299,5 +287,4 @@ Click **Fetch origin**, then **Pull origin**, then **Push origin** again. If it 
 ## Notes
 
 - Built and tested with Python 3.14. Django 6.1.3 supports Python 3.12 to 3.15.
-- This is a class project for running on your own computer. Its settings (`DEBUG = True` and the secret key in `settings.py`) are for local use only and are not safe for a public website.
 - No VS Code? Command Prompt works too. Open the project folder in File Explorer, click the address bar, type `cmd`, press Enter, and use the same commands from Step 5. In Command Prompt, Step 5b needs no policy change.
