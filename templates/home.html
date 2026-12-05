@@ -1,9 +1,11 @@
 {% extends 'base.html' %}
+{% load static %}   {# lets this page use {% static %} to find files in the static folder #}
 {# Home page: the welcome page at the site's main address, explaining what CourseCard is for. #}
 
 {% block content %}
     <div class="page-panel">
         <div class="home-hero">   {# the centered top part: the title, one sentence and the two main buttons #}
+            <img src="{% static 'img/mascot-wave.png' %}" alt="CourseCard mascot waving hello" width="170">
             <h1>Welcome to CourseCard</h1>
             <p>Can't remember which building and room your class is in, or when your professor's office hours are?
                CourseCard keeps your classes, rooms and office hours in one place.</p>
