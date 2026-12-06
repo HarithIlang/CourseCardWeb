@@ -2,9 +2,9 @@
 Each takes the browser's request and returns the page to show, or sends the browser to another page."""
 
 from django.shortcuts import render, redirect, get_object_or_404
-from .forms import CourseForm, SHORT_FORMS   # the course form, and the short day groups ('Mon - Fri', 'Mon - Sat')
+from .forms import CourseForm   # the course form
 from django.contrib.auth.forms import UserCreationForm   # built-in form: a username, two passwords, and their checks
-from .models import Course
+from .models import Course, MeetingTime, OfficeHour
 from django.contrib.auth.decorators import login_required, user_passes_test   # built-in page guards (@ lines)
 from django.utils import timezone   # Django's timezone helper: the current time in the project's TIME_ZONE
 
@@ -19,12 +19,11 @@ def home_page(request):
 @login_required   # only logged-in students can open this page; everyone else is sent to the Log in page
 def today_page(request):
     now = timezone.localtime()    # current date and time in New York time (TIME_ZONE in settings.py)
-    today = now.strftime('%a')    # 'Mon', 'Tue' ... 'Sun'. The app has no Sunday, so on Sunday no course matches
-    # Build the list in one go: each of this student's courses (earliest first) that meets today.
-    # SHORT_FORMS turns 'Mon - Fri' and 'Mon - Sat' into a list of days; 'Tue, Thu' stays as text; "in" works on both
-    courses = [course for course in request.user.course_set.order_by('startTime')
-               if today in SHORT_FORMS.get(course.meetingDays, course.meetingDays)]
-    return render(request, 'today.html', {'now': now, 'courses': courses})
+    today = now.strftime('%a')    # 'Mon', 'Tue' ... 'Sun'. The app has no Sunday, so on Sunday nothing matches
+    # Today's meeting times for this student's courses, earliest first.
+    # course__user means "the user of this meeting time's course"
+    times = MeetingTime.objects.filter(course__user=request.user, day=today).order_by('startTime')
+    return render(request, 'today.html', {'now': now, 'times': times})
 
 @logged_out_only   # logged-in students already have an account
 def signup_page(request):
@@ -36,40 +35,124 @@ def signup_page(request):
     return render(request, 'signup.html', {'form': form})   # show the page, with error messages if something is wrong
 
 # --- Stefanos's page: one page with the add box, the course list and the selected course ---
+
+# The days a course can meet on, in week order
+DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+
+# Reads the day and time boxes the student filled in (meeting_times_fields.html).
+# prefix tells which boxes: '' for the meeting times, 'office_' for the office hours.
+# required=True means at least one day must be ticked (meeting times); office hours can be left empty.
+# Gives back one row per day, for showing the boxes again, and a list of error messages.
+def read_times(request, prefix, required):
+    rows = []
+    errors = []
+    days_picked = 0
+    for day in DAYS:
+        checked = request.POST.get(prefix + 'day_' + day) == 'on'   # a ticked checkbox sends 'on'
+        start = request.POST.get(prefix + 'start_' + day, '')       # like '09:05', or '' if left empty
+        end = request.POST.get(prefix + 'end_' + day, '')
+        if checked:
+            days_picked = days_picked + 1
+            if start == '' or end == '':
+                errors.append(day + ' needs a start time and an end time.')
+            elif end <= start:   # times like '09:05' and '10:20' can be compared as text
+                errors.append(day + ': the end time must be after the start time.')
+        rows.append({'day': day, 'checked': checked, 'start': start, 'end': end})
+    if required and days_picked == 0:
+        errors.append('Pick at least one meeting day.')
+    return rows, errors
+
+
+# Makes the day rows from times that are already saved (MeetingTime or OfficeHour rows),
+# so the edit form starts filled in. With no times, every day starts empty (for the "Add Course" box).
+def saved_rows(times):
+    rows = []
+    for day in DAYS:
+        row = {'day': day, 'checked': False, 'start': '', 'end': ''}
+        for time in times:
+            if time.day == day:
+                row = {'day': day, 'checked': True,
+                       'start': time.startTime.strftime('%H:%M'), 'end': time.endTime.strftime('%H:%M')}
+        rows.append(row)
+    return rows
+
+
+# Saves one MeetingTime row for each ticked day
+def save_meeting_times(course, rows):
+    for row in rows:
+        if row['checked']:
+            MeetingTime(course=course, day=row['day'], startTime=row['start'], endTime=row['end']).save()
+
+
+# Saves one OfficeHour row for each ticked day
+def save_office_hours(course, rows):
+    for row in rows:
+        if row['checked']:
+            OfficeHour(course=course, day=row['day'], startTime=row['start'], endTime=row['end']).save()
+
+
+# Gets the student's courses (newest first) and gives each one its meeting times, for the list on the left
+def get_courses(user):
+    # each new course gets a higher id, so '-id' puts the newest at the top
+    courses = Course.objects.filter(user=user).order_by('-id')
+    for course in courses:
+        course.times = MeetingTime.objects.filter(course=course).order_by('id')
+    return courses
+
+
 @login_required
 def courses_page(request, course_id=None):
 
-    # Only show the logged in student's courses, most recently added first
-    # (each new course gets a higher id, so '-id' puts the newest at the top)
-    courses = Course.objects.filter(user=request.user).order_by('-id')
+    # Only show the logged in student's courses
+    courses = get_courses(request.user)
 
     # Starts with no course picked.
     selected = None
+    selected_times = None
+    selected_office_hours = None
 
     # If the course id is valid select it, otherwise show error 404
     if course_id is not None:
         selected = get_object_or_404(Course, id=course_id, user=request.user)
+        selected_times = MeetingTime.objects.filter(course=selected).order_by('id')
+        selected_office_hours = OfficeHour.objects.filter(course=selected).order_by('id')
 
-    # When the user clicks "Add course", validate and save the form
+    # When the user clicks "Add course", validate and save the form, the meeting times and the office hours
     if request.method == 'POST':
         form = CourseForm(request.POST)
-        if form.is_valid():
+        rows, time_errors = read_times(request, '', True)
+        office_rows, office_errors = read_times(request, 'office_', False)
+        if form.is_valid() and len(time_errors) == 0 and len(office_errors) == 0:
             # Builds course from form
             course = form.save(commit=False)
             # Sets user as course owner
             course.user = request.user
             #Saves course to database
             course.save()
+            # Saves the days and times (the course has to be saved first, so they can point to it)
+            save_meeting_times(course, rows)
+            save_office_hours(course, office_rows)
             # Open the new course on the right side
             return redirect('course_details', course_id=course.id)
     else:
         # Case for when the page opens without user clicking "Add course"
         form = CourseForm()
+        rows = saved_rows([])
+        time_errors = []
+        office_rows = saved_rows([])
+        office_errors = []
 
     return render(request, 'courses.html', {
         'form': form,
+        'rows': rows,
+        'time_errors': time_errors,
+        'office_rows': office_rows,
+        'office_errors': office_errors,
         'courses': courses,
         'selected': selected,
+        'selected_times': selected_times,
+        'selected_office_hours': selected_office_hours,
     })
 
 
@@ -85,7 +168,7 @@ def course_edit_page(request, course_id):
     # Only let the owner edit the course; anyone else gets a 404 error
     course = get_object_or_404(Course, id=course_id, user=request.user)
     # Most recently added first, same as the main page
-    courses = Course.objects.filter(user=request.user).order_by('-id')
+    courses = get_courses(request.user)
 
     # prefix='edit' gives the edit boxes their own names, so they don't clash
     # with the "Add Course" box that is on the same page
@@ -94,20 +177,41 @@ def course_edit_page(request, course_id):
     if request.method == 'POST':
         # instance=course means "change this course" instead of making a new one
         edit_form = CourseForm(request.POST, instance=course, prefix='edit')
-        if edit_form.is_valid():
+        edit_rows, edit_time_errors = read_times(request, '', True)
+        edit_office_rows, edit_office_errors = read_times(request, 'office_', False)
+        if edit_form.is_valid() and len(edit_time_errors) == 0 and len(edit_office_errors) == 0:
             edit_form.save()
+            # Remove the old days and times, then save the new ones
+            MeetingTime.objects.filter(course=course).delete()
+            save_meeting_times(course, edit_rows)
+            OfficeHour.objects.filter(course=course).delete()
+            save_office_hours(course, edit_office_rows)
             # Go back to the course on the right side
             return redirect('course_details', course_id=course.id)
     else:
         # Page just opened: fill the form with the course's current info
         edit_form = CourseForm(instance=course, prefix='edit')
+        edit_rows = saved_rows(MeetingTime.objects.filter(course=course))
+        edit_time_errors = []
+        edit_office_rows = saved_rows(OfficeHour.objects.filter(course=course))
+        edit_office_errors = []
 
     return render(request, 'courses.html', {
         # The "Add Course" box at the top stays empty for adding a new course
         'form': CourseForm(),
+        'rows': saved_rows([]),
+        'time_errors': [],
+        'office_rows': saved_rows([]),
+        'office_errors': [],
         'edit_form': edit_form,
+        'edit_rows': edit_rows,
+        'edit_time_errors': edit_time_errors,
+        'edit_office_rows': edit_office_rows,
+        'edit_office_errors': edit_office_errors,
         'courses': courses,
         'selected': course,
+        'selected_times': MeetingTime.objects.filter(course=course).order_by('id'),
+        'selected_office_hours': OfficeHour.objects.filter(course=course).order_by('id'),
         'editing': course,
     })
 
@@ -120,7 +224,7 @@ def course_delete(request, course_id):
     course = get_object_or_404(Course, id=course_id, user=request.user)
 
     if request.method == 'POST':
-        course.delete()
+        course.delete()   # on_delete=CASCADE also deletes its meeting times and office hours
 
     # Back to the course list either way
     return redirect('courses')

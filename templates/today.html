@@ -7,12 +7,12 @@
         <p>{{ now|date:"l, F j" }}</p>   {# l = weekday name, F = month name, j = day number (2, not 02) #}
 
         <div class="today-list">
-            {% for course in courses %}   {# one card per course; the empty part shows when the list is empty #}
+            {% for time in times %}   {# one card per class meeting today; the empty part shows when there are none #}
                 <article class="today-card">
-                    <h2>{{ course.code }}: {{ course.name }}</h2>
-                    <p>{{ course.startTime|time:"g:i A" }} to {{ course.endTime|time:"g:i A" }}</p>
-                    <p>Building {{ course.building }}, room {{ course.room }}</p>
-                    <p>Professor {{ course.professorName }}</p>
+                    <h2>{{ time.course.code }}: {{ time.course.name }}</h2>
+                    <p>{{ time.startTime|time:"g:i A" }} to {{ time.endTime|time:"g:i A" }}</p>
+                    <p>Building {{ time.course.building }}, room {{ time.course.room }}</p>
+                    <p>Professor {{ time.course.professorName }}</p>
                 </article>
             {% empty %}
                 <p class="empty-note">No classes today.
