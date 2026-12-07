@@ -7,6 +7,7 @@ from django.contrib.auth.forms import UserCreationForm   # built-in form: a user
 from .models import Course, MeetingTime, OfficeHour
 from django.contrib.auth.decorators import login_required, user_passes_test   # built-in page guards (@ lines)
 from django.utils import timezone   # Django's timezone helper: the current time in the project's TIME_ZONE
+from datetime import datetime   # used to check that a typed time is a real time, like 09:05
 
 # --- Pages: welcome, Today and Sign up ---
 # A guard for pages meant only for visitors: anyone logged in fails the test and is sent to Today (no ?next= added)
@@ -40,6 +41,14 @@ def signup_page(request):
 DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 
+# Turns text like '09:05' into a time. Gives back None if the text is not a real time, such as 'abc' or '25:99'.
+def to_time(text):
+    try:
+        return datetime.strptime(text, '%H:%M').time()
+    except ValueError:
+        return None
+
+
 # Reads the day and time boxes the student filled in (meeting_times_fields.html).
 # prefix tells which boxes: '' for the meeting times, 'office_' for the office hours.
 # required=True means at least one day must be ticked (meeting times); office hours can be left empty.
@@ -56,7 +65,9 @@ def read_times(request, prefix, required):
             days_picked = days_picked + 1
             if start == '' or end == '':
                 errors.append(day + ' needs a start time and an end time.')
-            elif end <= start:   # times like '09:05' and '10:20' can be compared as text
+            elif to_time(start) is None or to_time(end) is None:   # not a real time, like 'abc'
+                errors.append(day + ': the times must look like 09:05.')
+            elif to_time(end) <= to_time(start):
                 errors.append(day + ': the end time must be after the start time.')
         rows.append({'day': day, 'checked': checked, 'start': start, 'end': end})
     if required and days_picked == 0:
