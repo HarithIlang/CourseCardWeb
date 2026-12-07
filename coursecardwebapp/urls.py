@@ -23,10 +23,10 @@ urlpatterns = [
     path('forgot-password/', TemplateView.as_view(template_name='forgot_password.html'), name='forgot_password'),
 
     # Course pages: list, details, edit and delete
-    path('courses/', views.courses_page, name='courses'),
-    path('courses/<int:course_id>/', views.course_details_page, name='course_details'),
-    path('courses/<int:course_id>/edit/', views.course_edit_page, name='course_edit'),
-    path('courses/<int:course_id>/delete/', views.course_delete, name='course_delete'),
+    path('courses/', views.coursesPage, name='courses'),
+    path('courses/<int:courseId>/', views.courseDetailsPage, name='course_details'),
+    path('courses/<int:courseId>/edit/', views.courseEditPage, name='course_edit'),
+    path('courses/<int:courseId>/delete/', views.courseDelete, name='course_delete'),
 
     path('calendar/', views.calendar_page, name='calendar'),
 ]

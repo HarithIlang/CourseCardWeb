@@ -22,8 +22,10 @@ class Course(models.Model):
 # One row for each day a course meets, so every day can have its own start and end time.
 # A course that meets Tue 9:05 to 10:20 and Thu 2:30 to 4:20 has two rows.
 class MeetingTime(models.Model):
-    course = models.ForeignKey(Course, on_delete=models.CASCADE)   # deleting a course deletes its meeting times
-    day = models.CharField(max_length=3)                            # 'Mon', 'Tue' ... 'Sat'
+    # Deleting a course deletes its meeting times
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+    # 'Mon', 'Tue' ... 'Sat'
+    day = models.CharField(max_length=3)
     startTime = models.TimeField()
     endTime = models.TimeField()
 
@@ -34,8 +36,10 @@ class MeetingTime(models.Model):
 # One row for each day the professor has office hours, the same way as MeetingTime.
 # Office hours are optional, so a course can have no rows here.
 class OfficeHour(models.Model):
-    course = models.ForeignKey(Course, on_delete=models.CASCADE)   # deleting a course deletes its office hours
-    day = models.CharField(max_length=3)                            # 'Mon', 'Tue' ... 'Sat'
+    # Deleting a course deletes its office hours
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+    # 'Mon', 'Tue' ... 'Sat'
+    day = models.CharField(max_length=3)
     startTime = models.TimeField()
     endTime = models.TimeField()
 

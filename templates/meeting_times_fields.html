@@ -1,9 +1,9 @@
 <!-- Days and times: one line per day. Tick a day, then pick that day's start and end time. -->
 <!-- Used twice in each form: once for the meeting times and once for the office hours. -->
-<!-- title, prefix ('' or 'office_'), rows and time_errors come from the include line in courses.html. -->
+<!-- title, prefix ('' or 'office_'), rows and timeErrors come from the include line in courses.html. -->
 <div class="meeting-times">
     <span class="form-label">{{ title }}</span>
-    {% for error in time_errors %}
+    {% for error in timeErrors %}
         <p class="form-error">{{ error }}</p>
     {% endfor %}
     {% for row in rows %}

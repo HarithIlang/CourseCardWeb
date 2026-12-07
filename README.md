@@ -12,7 +12,7 @@
 ## Team
 
 - **Harith** ([HarithIlang](https://github.com/HarithIlang)): project setup, the course table, sign up, log in and log out, the welcome page, the Today page, the top bar and the placeholder pages.
-- **Stefanos** ([StefA2001](https://github.com/StefA2001)): the Courses page (adding, viewing, editing and deleting courses, the meeting days and times and office hours boxes, and their checks (read_times in views.py)).
+- **Stefanos** ([StefA2001](https://github.com/StefA2001)): the Courses page (adding, viewing, editing and deleting courses, the meeting days and times and office hours boxes, and their checks (readTimes in views.py)).
 
 ## Built with
 
