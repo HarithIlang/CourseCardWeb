@@ -1,0 +1,20 @@
+<!-- Days and times: one line per day. Tick a day, then pick that day's start and end time. -->
+<!-- Used twice in each form: once for the meeting times and once for the office hours. -->
+<!-- title, prefix ('' or 'office_'), rows and time_errors come from the include line in courses.html. -->
+<div class="meeting-times">
+    <span class="form-label">{{ title }}</span>
+    {% for error in time_errors %}
+        <p class="form-error">{{ error }}</p>
+    {% endfor %}
+    {% for row in rows %}
+        <div class="meeting-time-row">
+            <label class="meeting-day">
+                <input type="checkbox" name="{{ prefix }}day_{{ row.day }}" {% if row.checked %}checked{% endif %}>
+                {{ row.day }}
+            </label>
+            <input type="time" name="{{ prefix }}start_{{ row.day }}" value="{{ row.start }}" aria-label="{{ title }}, {{ row.day }} start time">
+            <span>to</span>
+            <input type="time" name="{{ prefix }}end_{{ row.day }}" value="{{ row.end }}" aria-label="{{ title }}, {{ row.day }} end time">
+        </div>
+    {% endfor %}
+</div>

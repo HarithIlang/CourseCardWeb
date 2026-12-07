@@ -5,30 +5,29 @@
 ## What it does
 
 - **Sign up, log in and log out.** Each student only sees their own courses.
-- **Courses page:** add, view, edit and delete a course: its code and name, meeting days and times, building and room, professor, and the professor's office hours and office.
+- **Courses page:** add, view, edit and delete a course: its code and name, meeting days and times, building and room, professor, and the professor's office hours and office. Each day can have its own meeting time and its own office hours.
 - **Today page:** the classes that meet today, earliest first.
 - **Coming soon:** a weekly Calendar page and a Forgot password page are placeholders for now.
 
 ## Team
 
 - **Harith** ([HarithIlang](https://github.com/HarithIlang)): project setup, the course table, sign up, log in and log out, the welcome page, the Today page, the top bar and the placeholder pages.
-- **Stefanos** ([StefA2001](https://github.com/StefA2001)): the Courses page (adding, viewing, editing and deleting courses, the meeting-days dropdown and the checks on the course form).
+- **Stefanos** ([StefA2001](https://github.com/StefA2001)): the Courses page (adding, viewing, editing and deleting courses, the meeting days and times and office hours boxes, and their checks (read_times in views.py)).
 
 ## Built with
 
-Python 3.14, Django 6.1.3 and a SQLite database. The pages are HTML and CSS, with a little JavaScript on the Courses page (the meeting-days dropdown and a confirm box before deleting).
+Python 3.14, Django 6.1.3 and a SQLite database. The pages are HTML and CSS, with a little JavaScript on the Courses page for the confirm box before deleting.
 
 ## Where things are
 
 | File or folder | What it holds |
 |---|---|
-| `coursecardwebapp/models.py` | The course table in the database |
+| `coursecardwebapp/models.py` | The database tables: courses, their meeting times and office hours |
 | `coursecardwebapp/views.py` | One function per page |
 | `coursecardwebapp/urls.py` | Which address opens which page |
 | `coursecardwebapp/forms.py` | The course form and its checks |
 | `templates/` | The HTML pages (`base.html` is the layout every page shares) |
 | `static/css/style.css` | The look of every page |
-| `static/js/courses.js` | The meeting-days dropdown on the Courses page |
 | `coursecardwebproj/settings.py` | Project settings: apps, database, time zone and the log in pages |
 
 ---

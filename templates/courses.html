@@ -1,5 +1,4 @@
 {% extends 'base.html' %}
-{% load static %}
 
 {% block content %}
     <div class="courses-layout">
@@ -12,6 +11,11 @@
                 <button type="submit" class="btn btn-dark">Add</button>
             </div>
             {% include 'course_form_fields.html' with form=form %}
+            <!-- Meeting times on the left, office hours on the right -->
+            <div class="times-columns">
+                {% include 'meeting_times_fields.html' with title='Meeting Days and Times' prefix='' rows=rows time_errors=time_errors %}
+                {% include 'meeting_times_fields.html' with title='Office Hours' prefix='office_' rows=office_rows time_errors=office_errors %}
+            </div>
         </form>
 
         <!-- Course list and edit form -->
@@ -28,13 +32,19 @@
                         </div>
                     </div>
                     {% include 'course_form_fields.html' with form=edit_form %}
+                    <div class="times-columns">
+                        {% include 'meeting_times_fields.html' with title='Meeting Days and Times' prefix='' rows=edit_rows time_errors=edit_time_errors %}
+                        {% include 'meeting_times_fields.html' with title='Office Hours' prefix='office_' rows=edit_office_rows time_errors=edit_office_errors %}
+                    </div>
                 </form>
                 {% else %}
                 <div class="course-card{% if selected and selected.id == course.id %} course-card-selected{% endif %}">
                     <a href="{% url 'course_details' course.id %}" class="course-card-info">
                         <span class="course-card-code">{{ course.code }}</span>
                         <span class="course-card-name">{{ course.name }}</span>
-                        <span class="course-card-time">{{ course.meetingDays }} · {{ course.startTime|time:"g:i A" }} to {{ course.endTime|time:"g:i A" }}</span>
+                        {% for time in course.times %}
+                            <span class="course-card-time">{{ time.day }} · {{ time.startTime|time:"g:i A" }} to {{ time.endTime|time:"g:i A" }}</span>
+                        {% endfor %}
                     </a>
                     <div class="course-card-buttons">
                         <a href="{% url 'course_edit' course.id %}" class="btn btn-light">Edit</a>
@@ -55,11 +65,11 @@
         <!-- Selected course details -->
         <section class="details-panel">
             {% if selected %}
-                <!-- Header box: name and time on the left, professor on the right -->
+                <!-- Header box: name and meeting days on the left, professor on the right -->
                 <div class="details-header">
                     <div>
                         <h2>{{ selected.code }}: {{ selected.name }}</h2>
-                        <p class="details-time">{{ selected.meetingDays }}, {{ selected.startTime|time:"g:i A" }} to {{ selected.endTime|time:"g:i A" }}</p>
+                        <p class="details-time">{% for time in selected_times %}{{ time.day }} {% endfor %}</p>
                     </div>
                     <div class="details-professor">
                         <span class="details-label">Professor</span>
@@ -72,17 +82,16 @@
                     <div class="detail-group">
                         <h3 class="detail-group-title">Class</h3>
                         <div class="detail-item">
-                            <span class="details-label">Meeting Days</span>
-                            <span class="detail-value">{{ selected.meetingDays }}</span>
-                        </div>
-                        <div class="detail-item">
-                            <span class="details-label">Class Time</span>
-                            <span class="detail-value">{{ selected.startTime|time:"g:i A" }} to {{ selected.endTime|time:"g:i A" }}</span>
-                        </div>
-                        <div class="detail-item">
                             <span class="details-label">Location</span>
                             <span class="detail-value">{{ selected.building }}, Room {{ selected.room }}</span>
                         </div>
+                        <!-- One line per day, since each day can have its own time -->
+                        {% for time in selected_times %}
+                        <div class="detail-item">
+                            <span class="details-label">{{ time.day }}</span>
+                            <span class="detail-value">{{ time.startTime|time:"g:i A" }} to {{ time.endTime|time:"g:i A" }}</span>
+                        </div>
+                        {% endfor %}
                     </div>
                     <div class="detail-group">
                         <h3 class="detail-group-title">Professor</h3>
@@ -91,12 +100,18 @@
                             <span class="detail-value">{{ selected.professorName }}</span>
                         </div>
                         <div class="detail-item">
-                            <span class="details-label">Office Hours</span>
-                            <span class="detail-value">{% if selected.officeHours %}{{ selected.officeHours }}{% else %}<span class="detail-empty">N/A</span>{% endif %}</span>
-                        </div>
-                        <div class="detail-item">
                             <span class="details-label">Office Location</span>
                             <span class="detail-value">{% if selected.officeLocation %}{{ selected.officeLocation }}{% else %}<span class="detail-empty">N/A</span>{% endif %}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="details-label">Office Hours</span>
+                            <span class="detail-value">
+                                {% for hour in selected_office_hours %}
+                                    {{ hour.day }} {{ hour.startTime|time:"g:i A" }} to {{ hour.endTime|time:"g:i A" }}<br>
+                                {% empty %}
+                                    <span class="detail-empty">N/A</span>
+                                {% endfor %}
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -111,6 +126,4 @@
         </section>
 
     </div>
-
-    <script src="{% static 'js/courses.js' %}"></script>
 {% endblock %}
