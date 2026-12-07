@@ -118,7 +118,7 @@ def courses_page(request, course_id=None):
         selected_times = MeetingTime.objects.filter(course=selected).order_by('id')
         selected_office_hours = OfficeHour.objects.filter(course=selected).order_by('id')
 
-    # When the user clicks "Add course", validate and save the form, the meeting times and the office hours
+    # When the user clicks "Add", validate and save the form, the meeting times and the office hours
     if request.method == 'POST':
         form = CourseForm(request.POST)
         rows, time_errors = read_times(request, '', True)
@@ -136,7 +136,7 @@ def courses_page(request, course_id=None):
             # Open the new course on the right side
             return redirect('course_details', course_id=course.id)
     else:
-        # Case for when the page opens without user clicking "Add course"
+        # Case for when the page opens without user clicking "Add"
         form = CourseForm()
         rows = saved_rows([])
         time_errors = []
@@ -170,8 +170,8 @@ def course_edit_page(request, course_id):
     # Most recently added first, same as the main page
     courses = get_courses(request.user)
 
-    # prefix='edit' gives the edit boxes their own names, so they don't clash
-    # with the "Add Course" box that is on the same page
+    # prefix='edit' gives the edit boxes their own ids, so each label points to
+    # the right box (the "Add Course" box on the same page has the same fields)
 
     # When the user clicks "Save", check the form and update the same course
     if request.method == 'POST':

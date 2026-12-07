@@ -65,7 +65,7 @@
         <!-- Selected course details -->
         <section class="details-panel">
             {% if selected %}
-                <!-- Header box: name and time on the left, professor on the right -->
+                <!-- Header box: name and meeting days on the left, professor on the right -->
                 <div class="details-header">
                     <div>
                         <h2>{{ selected.code }}: {{ selected.name }}</h2>
@@ -81,6 +81,10 @@
                 <div class="details-body">
                     <div class="detail-group">
                         <h3 class="detail-group-title">Class</h3>
+                        <div class="detail-item">
+                            <span class="details-label">Location</span>
+                            <span class="detail-value">{{ selected.building }}, Room {{ selected.room }}</span>
+                        </div>
                         <!-- One line per day, since each day can have its own time -->
                         {% for time in selected_times %}
                         <div class="detail-item">
@@ -88,16 +92,16 @@
                             <span class="detail-value">{{ time.startTime|time:"g:i A" }} to {{ time.endTime|time:"g:i A" }}</span>
                         </div>
                         {% endfor %}
-                        <div class="detail-item">
-                            <span class="details-label">Location</span>
-                            <span class="detail-value">{{ selected.building }}, Room {{ selected.room }}</span>
-                        </div>
                     </div>
                     <div class="detail-group">
                         <h3 class="detail-group-title">Professor</h3>
                         <div class="detail-item">
                             <span class="details-label">Name</span>
                             <span class="detail-value">{{ selected.professorName }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="details-label">Office Location</span>
+                            <span class="detail-value">{% if selected.officeLocation %}{{ selected.officeLocation }}{% else %}<span class="detail-empty">N/A</span>{% endif %}</span>
                         </div>
                         <div class="detail-item">
                             <span class="details-label">Office Hours</span>
@@ -108,10 +112,6 @@
                                     <span class="detail-empty">N/A</span>
                                 {% endfor %}
                             </span>
-                        </div>
-                        <div class="detail-item">
-                            <span class="details-label">Office Location</span>
-                            <span class="detail-value">{% if selected.officeLocation %}{{ selected.officeLocation }}{% else %}<span class="detail-empty">N/A</span>{% endif %}</span>
                         </div>
                     </div>
                 </div>
