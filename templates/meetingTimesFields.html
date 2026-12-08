@@ -1,9 +1,9 @@
-<!-- Day/time boxes, one line per day; used for meeting times and office hours -->
-<!-- title, prefix, rows, timeError come from the include in courses.html -->
+<!-- Day/time boxes one line per day. used for meeting times and office hours -->
+<!-- title, prefix, rows, timesValid come from the include in courses.html -->
 <div class="meeting-times">
     <span class="form-label">{{ title }}</span>
-    {% if timeError %}
-        <p class="form-error">{{ timeError }}</p>
+    {% if not timesValid %}
+        <p class="form-error">Check the days and times.</p>
     {% endif %}
     {% for row in rows %}
         <div class="meeting-time-row">

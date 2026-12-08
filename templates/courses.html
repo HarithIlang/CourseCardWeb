@@ -14,8 +14,8 @@
 
             <!-- Meeting times left, office hours right -->
             <div class="times-columns">
-                {% include 'meeting_times_fields.html' with title='Meeting Days and Times' prefix='' rows=rows timeError=timeError %}
-                {% include 'meeting_times_fields.html' with title='Office Hours' prefix='office_' rows=officeRows timeError=officeError %}
+                {% include 'meetingTimesFields.html' with title='Meeting Days and Times' prefix='' rows=rows timesValid=meetingTimesValid %}
+                {% include 'meetingTimesFields.html' with title='Office Hours' prefix='office_' rows=officeRows timesValid=officeHoursValid %}
             </div>
         </form>
 
@@ -34,8 +34,8 @@
                     </div>
                     {% include 'course_form_fields.html' with form=editForm %}
                     <div class="times-columns">
-                        {% include 'meeting_times_fields.html' with title='Meeting Days and Times' prefix='' rows=editRows timeError=editTimeError %}
-                        {% include 'meeting_times_fields.html' with title='Office Hours' prefix='office_' rows=editOfficeRows timeError=editOfficeError %}
+                        {% include 'meetingTimesFields.html' with title='Meeting Days and Times' prefix='' rows=editRows timesValid=editMeetingTimesValid %}
+                        {% include 'meetingTimesFields.html' with title='Office Hours' prefix='office_' rows=editOfficeRows timesValid=editOfficeHoursValid %}
                     </div>
                 </form>
                 {% else %}

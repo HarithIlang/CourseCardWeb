@@ -30,7 +30,7 @@ class MeetingTime(models.Model):
     #  Setting foreign key & deleting a Course deletes its meeting times
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
 
-    # char day max 3 letters "Mon, tue, Wen,"
+    # char day max 3 letters "Mon, Tue, Wed"
     day = models.CharField(max_length=3)
 
     #Return course code and day
@@ -48,10 +48,10 @@ class OfficeHour(models.Model):
     #  Setting foreign key & deleting a Course deletes its office hrs times
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
 
-    # char day max 3 letters "Mon, tue, Wen,"
+    # char day max 3 letters "Mon, Tue, Wed"
     day = models.CharField(max_length=3)
 
 
-    #returns course code, both columns and day
+    #returns course code, office hours and the day
     def __str__(self):
         return self.course.code + ' office hours ' + self.day
