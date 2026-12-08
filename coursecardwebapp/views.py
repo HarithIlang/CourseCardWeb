@@ -43,12 +43,16 @@ def signup_page(request):
 DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 
-# reads & checks the day/time boxes
+# reads the day and time boxes the user filled in and checks them before saving
 # required: True = at least 1 day must be checked
 def readTimes(request, prefix, required):
+
     rows = []
+
     # 1 error message, '' = no problems
     error = ''
+
+    #counts how many days the user ticked
     daysPicked = 0
 
     for day in DAYS:
