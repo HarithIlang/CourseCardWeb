@@ -11,14 +11,14 @@
                 <button type="submit" class="btn btn-dark">Add</button>
             </div>
             {% include 'course_form_fields.html' with form=form %}
-            <!-- Meeting times on the left, office hours on the right -->
+            <!-- Meeting times left, office hours right -->
             <div class="times-columns">
                 {% include 'meeting_times_fields.html' with title='Meeting Days and Times' prefix='' rows=rows timeErrors=timeErrors %}
                 {% include 'meeting_times_fields.html' with title='Office Hours' prefix='office_' rows=officeRows timeErrors=officeErrors %}
             </div>
         </form>
 
-        <!-- Course list and edit form -->
+        <!-- Course list -->
         <div class="courses-list">
             {% for course in courses %}
                 {% if editing and editing.id == course.id %}
@@ -48,7 +48,7 @@
                     </a>
                     <div class="course-card-buttons">
                         <a href="{% url 'course_edit' course.id %}" class="btn btn-light">Edit</a>
-                        <!-- Confirm before sending the delete request. -->
+                        <!-- Confirm before delete -->
                         <form method="post" action="{% url 'course_delete' course.id %}"
                               onsubmit="return confirm('Delete {{ course.code|escapejs }}?');">
                             {% csrf_token %}
@@ -65,7 +65,7 @@
         <!-- Selected course details -->
         <section class="details-panel">
             {% if selected %}
-                <!-- Header box: name and meeting days on the left, professor on the right -->
+                <!-- Header: name + days left, professor right -->
                 <div class="details-header">
                     <div>
                         <h2>{{ selected.code }}: {{ selected.name }}</h2>
@@ -77,7 +77,7 @@
                     </div>
                 </div>
 
-                <!-- Details box: two groups side by side, each a list of label / value rows -->
+                <!-- Details: Class and Professor groups -->
                 <div class="details-body">
                     <div class="detail-group">
                         <h3 class="detail-group-title">Class</h3>
@@ -85,7 +85,7 @@
                             <span class="details-label">Location</span>
                             <span class="detail-value">{{ selected.building }}, Room {{ selected.room }}</span>
                         </div>
-                        <!-- One line per day, since each day can have its own time -->
+                        <!-- One line per day -->
                         {% for time in selectedTimes %}
                         <div class="detail-item">
                             <span class="details-label">{{ time.day }}</span>

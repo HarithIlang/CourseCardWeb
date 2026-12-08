@@ -22,7 +22,7 @@ urlpatterns = [
     # Forgot password: not built yet, so it only shows a "Coming soon" page
     path('forgot-password/', TemplateView.as_view(template_name='forgot_password.html'), name='forgot_password'),
 
-    # Course pages: list, details, edit and delete
+    # Course pages
     path('courses/', views.coursesPage, name='courses'),
     path('courses/<int:courseId>/', views.courseDetailsPage, name='course_details'),
     path('courses/<int:courseId>/edit/', views.courseEditPage, name='course_edit'),
