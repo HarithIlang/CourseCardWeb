@@ -149,11 +149,6 @@ def coursesPage(request, courseId=None):
     })
 
 
-# Courses page with this course open
-def courseDetailsPage(request, courseId):
-    return coursesPage(request, courseId)
-
-
 # Courses page with this course's card as an edit form
 @login_required
 def courseEditPage(request, courseId):

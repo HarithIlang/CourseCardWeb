@@ -24,7 +24,7 @@ urlpatterns = [
 
     # Course pages
     path('courses/', views.coursesPage, name='courses'),
-    path('courses/<int:courseId>/', views.courseDetailsPage, name='course_details'),
+    path('courses/<int:courseId>/', views.coursesPage, name='course_details'),
     path('courses/<int:courseId>/edit/', views.courseEditPage, name='course_edit'),
     path('courses/<int:courseId>/delete/', views.courseDelete, name='course_delete'),
 

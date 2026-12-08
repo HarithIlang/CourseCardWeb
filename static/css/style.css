@@ -163,7 +163,7 @@ main {
     font-size: var(--text-normal);
 }
 
-.form-row > input:hover {
+.form-row input:hover {
     border-color: #1f2937;
     box-shadow: 0 0 0 1px #1f2937;
 }
@@ -204,7 +204,7 @@ main {
     cursor: pointer;
 }
 
-.meeting-time-row input[type="time"] {
+.time-input {
     border: 1px solid #d1d5db;
     border-radius: 6px;
     padding: 5px 6px;
@@ -275,7 +275,7 @@ main {
     gap: 2px;
     color: inherit;
     text-decoration: none;
-    flex: 1;
+    flex-grow: 1;
 }
 
 .course-card-code {
@@ -347,11 +347,11 @@ main {
     display: flex;
     gap: 32px;
     padding: 20px 24px;
-    flex: 1;
+    flex-grow: 1;
 }
 
 .detail-group {
-    flex: 1;
+    width: 50%;
     gap: 6px;
 }
 

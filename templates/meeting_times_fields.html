@@ -11,9 +11,9 @@
                 <input type="checkbox" name="{{ prefix }}day_{{ row.day }}" {% if row.checked %}checked{% endif %}>
                 {{ row.day }}
             </label>
-            <input type="time" name="{{ prefix }}start_{{ row.day }}" value="{{ row.start }}" aria-label="{{ title }}, {{ row.day }} start time">
+            <input type="time" class="time-input" name="{{ prefix }}start_{{ row.day }}" value="{{ row.start }}" aria-label="{{ title }}, {{ row.day }} start time">
             <span>to</span>
-            <input type="time" name="{{ prefix }}end_{{ row.day }}" value="{{ row.end }}" aria-label="{{ title }}, {{ row.day }} end time">
+            <input type="time" class="time-input" name="{{ prefix }}end_{{ row.day }}" value="{{ row.end }}" aria-label="{{ title }}, {{ row.day }} end time">
         </div>
     {% endfor %}
 </div>
