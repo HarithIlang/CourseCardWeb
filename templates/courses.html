@@ -23,6 +23,7 @@
         <div class="courses-list">
             {% for course in courses %}
                 {% if editing and editing.id == course.id %}
+                <!-- Edit card: this course as a form -->
                 <form method="post" action="{% url 'course_edit' course.id %}" class="course-card course-card-editing">
                     {% csrf_token %}
                     <div class="input-card-top">
@@ -113,7 +114,7 @@
                             <span class="details-label">Office Hours</span>
                             <span class="detail-value">
                                 {% for hour in selectedOfficeHours %}
-                                    {# {{ time.startTime|time:"g:i A" }} is a Django template filter that changes how a time is shown on the page. It does not change the saved value. #}
+                                    {# {{ hour.startTime|time:"g:i A" }} is a Django template filter that changes how a time is shown on the page. It does not change the saved value. #}
                                     {{ hour.day }} {{ hour.startTime|time:"g:i A" }} to {{ hour.endTime|time:"g:i A" }}<br>
                                 {% empty %}
                                     <span class="detail-empty">N/A</span>
