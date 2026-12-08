@@ -36,29 +36,29 @@ def signup_page(request):
 
 # --- Stefanos: Courses page (add box, course list, course details) ---
 
-# Class days, in week order
+# days list, constant (Mon - Sat)
 DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 
-# Read + check day/time boxes (meeting_times_fields.html)
-# prefix: '' = meeting times, 'office_' = office hours
-# required: at least one day must be ticked
-# Returns rows (one per day) and error messages
+# reads & checks the day/time boxes (meeting_times_fields.html)
+# prefix: '' = meeting times, 'office_' = office hrs
+# required: True = at least 1 day must be checked
+# returns rows (1 per day) & error messages
 def readTimes(request, prefix, required):
     rows = []
     errors = []
     daysPicked = 0
     for day in DAYS:
-        # Ticked checkbox sends 'on'
+        # checked box sends 'on'
         checked = request.POST.get(prefix + 'day_' + day) == 'on'
-        # '09:05', or '' if empty
+        # time as text "09:05", '' if empty
         start = request.POST.get(prefix + 'start_' + day, '')
         end = request.POST.get(prefix + 'end_' + day, '')
         if checked:
             daysPicked = daysPicked + 1
             if start == '' or end == '':
                 errors.append(day + ' needs a start time and an end time.')
-            # 24-hour 'HH:MM' text compares like times
+            # 24 hr "HH:MM" text compares like times
             elif end <= start:
                 errors.append(day + ': the end time must be after the start time.')
         rows.append({'day': day, 'checked': checked, 'start': start, 'end': end})
@@ -67,8 +67,8 @@ def readTimes(request, prefix, required):
     return rows, errors
 
 
-# Saved times -> day rows, to fill the edit form
-# No times = all days empty (Add Course box)
+# saved times -> day rows, fills the edit form
+# no times = all days empty (Add Course box)
 def savedRows(times):
     rows = []
     for day in DAYS:
@@ -81,19 +81,21 @@ def savedRows(times):
     return rows
 
 
+# saves 1 MeetingTime row per checked day
 def saveMeetingTimes(course, rows):
     for row in rows:
         if row['checked']:
             MeetingTime(course=course, day=row['day'], startTime=row['start'], endTime=row['end']).save()
 
 
+# saves 1 OfficeHour row per checked day
 def saveOfficeHours(course, rows):
     for row in rows:
         if row['checked']:
             OfficeHour(course=course, day=row['day'], startTime=row['start'], endTime=row['end']).save()
 
 
-# Student's courses, newest first, with their meeting times
+# student's courses, newest first & their meeting times
 def getCourses(user):
     courses = Course.objects.filter(user=user).order_by('-id')
     for course in courses:
@@ -109,23 +111,23 @@ def coursesPage(request, courseId=None):
     selectedTimes = None
     selectedOfficeHours = None
 
-    # Owner only, else 404
+    # owner only, else 404
     if courseId is not None:
         selected = get_object_or_404(Course, id=courseId, user=request.user)
         selectedTimes = MeetingTime.objects.filter(course=selected).order_by('id')
         selectedOfficeHours = OfficeHour.objects.filter(course=selected).order_by('id')
 
-    # Add clicked: save only if form, times and office hours are valid
+    # Add clicked: saves only if form, times & office hrs are valid
     if request.method == 'POST':
         form = CourseForm(request.POST)
         rows, timeErrors = readTimes(request, '', True)
         officeRows, officeErrors = readTimes(request, 'office_', False)
         if form.is_valid() and len(timeErrors) == 0 and len(officeErrors) == 0:
-            # commit=False: build without saving, to set the owner first
+            # commit=False: builds without saving, sets owner first
             course = form.save(commit=False)
             course.user = request.user
             course.save()
-            # Course saved first, so times can point to it
+            # course saved first so times can point to it
             saveMeetingTimes(course, rows)
             saveOfficeHours(course, officeRows)
             return redirect('course_details', courseId=course.id)
@@ -149,22 +151,22 @@ def coursesPage(request, courseId=None):
     })
 
 
-# Courses page with this course's card as an edit form
+# Courses page w/ this course's card as an edit form
 @login_required
 def courseEditPage(request, courseId):
-    # Owner only, else 404
+    # owner only, else 404
     course = get_object_or_404(Course, id=courseId, user=request.user)
     courses = getCourses(request.user)
 
-    # instance: update this course, not a new one
-    # prefix: separate ids from the Add Course box
+    # instance: updates this course, not a new one
+    # prefix: keeps ids separate from the Add Course box
     if request.method == 'POST':
         editForm = CourseForm(request.POST, instance=course, prefix='edit')
         editRows, editTimeErrors = readTimes(request, '', True)
         editOfficeRows, editOfficeErrors = readTimes(request, 'office_', False)
         if editForm.is_valid() and len(editTimeErrors) == 0 and len(editOfficeErrors) == 0:
             editForm.save()
-            # Replace old times with new ones
+            # replaces old times w/ new ones
             MeetingTime.objects.filter(course=course).delete()
             saveMeetingTimes(course, editRows)
             OfficeHour.objects.filter(course=course).delete()
@@ -197,13 +199,13 @@ def courseEditPage(request, courseId):
     })
 
 
-# Delete on POST only, so a link can't delete
+# deletes on POST only, so a link can't delete
 @login_required
 def courseDelete(request, courseId):
-    # Owner only, else 404
+    # owner only, else 404
     course = get_object_or_404(Course, id=courseId, user=request.user)
     if request.method == 'POST':
-        # CASCADE also deletes its times and office hours
+        # CASCADE also deletes its times & office hrs
         course.delete()
     return redirect('courses')
 
