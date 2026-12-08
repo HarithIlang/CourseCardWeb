@@ -7,6 +7,7 @@ from django.contrib.auth.forms import UserCreationForm   # built-in form: a user
 from .models import Course, MeetingTime, OfficeHour
 from django.contrib.auth.decorators import login_required, user_passes_test   # built-in page guards (@ lines)
 from django.utils import timezone   # Django's timezone helper: the current time in the project's TIME_ZONE
+from datetime import datetime   # used to check that a typed time is a real time, like 09:05
 
 # --- Pages: welcome, Today and Sign up ---
 # A guard for pages meant only for visitors: anyone logged in fails the test and is sent to Today (no ?next= added)
