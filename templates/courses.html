@@ -11,6 +11,7 @@
                 <button type="submit" class="btn btn-dark">Add</button>
             </div>
             {% include 'course_form_fields.html' with form=form %}
+
             <!-- Meeting times left, office hours right -->
             <div class="times-columns">
                 {% include 'meeting_times_fields.html' with title='Meeting Days and Times' prefix='' rows=rows timeError=timeError %}
@@ -43,11 +44,13 @@
                         <span class="course-card-code">{{ course.code }}</span>
                         <span class="course-card-name">{{ course.name }}</span>
                         {% for time in course.times %}
+                            {# {{ time.startTime|time:"g:i A" }} is a Django template filter that changes how a time is shown on the page. It does not change the saved value. #}
                             <span class="course-card-time">{{ time.day }} · {{ time.startTime|time:"g:i A" }} to {{ time.endTime|time:"g:i A" }}</span>
                         {% endfor %}
                     </a>
                     <div class="course-card-buttons">
                         <a href="{% url 'course_edit' course.id %}" class="btn btn-light">Edit</a>
+
                         <!-- Confirm before delete -->
                         <form method="post" action="{% url 'course_delete' course.id %}"
                               onsubmit="return confirm('Delete {{ course.code|escapejs }}?');">
@@ -85,10 +88,13 @@
                             <span class="details-label">Location</span>
                             <span class="detail-value">{{ selected.building }}, Room {{ selected.room }}</span>
                         </div>
+
                         <!-- One line per day -->
                         {% for time in selectedTimes %}
                         <div class="detail-item">
                             <span class="details-label">{{ time.day }}</span>
+
+                            {# {{ time.startTime|time:"g:i A" }} is a Django template filter that changes how a time is shown on the page. It does not change the saved value. #}
                             <span class="detail-value">{{ time.startTime|time:"g:i A" }} to {{ time.endTime|time:"g:i A" }}</span>
                         </div>
                         {% endfor %}
@@ -107,6 +113,7 @@
                             <span class="details-label">Office Hours</span>
                             <span class="detail-value">
                                 {% for hour in selectedOfficeHours %}
+                                    {# {{ time.startTime|time:"g:i A" }} is a Django template filter that changes how a time is shown on the page. It does not change the saved value. #}
                                     {{ hour.day }} {{ hour.startTime|time:"g:i A" }} to {{ hour.endTime|time:"g:i A" }}<br>
                                 {% empty %}
                                     <span class="detail-empty">N/A</span>
