@@ -34,6 +34,9 @@ def signup_page(request):
         return redirect('login')   # after signing up, send the new student to the Log in page
     return render(request, 'signup.html', {'form': form})   # show the page, with error messages if something is wrong
 
+
+
+
 # --- Stefanos: Courses page (add box, course list, course details) ---
 
 # days list, constant (Mon - Sat)
@@ -41,9 +44,7 @@ DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 
 # reads & checks the day/time boxes
-# prefix: '' = meeting times, 'office_' = office hrs
 # required: True = at least 1 day must be checked
-# returns rows (1 per day) & 1 error message
 def readTimes(request, prefix, required):
     rows = []
     # 1 error message, '' = no problems
