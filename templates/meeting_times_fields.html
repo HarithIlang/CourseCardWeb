@@ -1,10 +1,10 @@
 <!-- Day/time boxes, one line per day; used for meeting times and office hours -->
-<!-- title, prefix, rows, timeErrors come from the include in courses.html -->
+<!-- title, prefix, rows, timeError come from the include in courses.html -->
 <div class="meeting-times">
     <span class="form-label">{{ title }}</span>
-    {% for error in timeErrors %}
-        <p class="form-error">{{ error }}</p>
-    {% endfor %}
+    {% if timeError %}
+        <p class="form-error">{{ timeError }}</p>
+    {% endif %}
     {% for row in rows %}
         <div class="meeting-time-row">
             <label class="meeting-day">

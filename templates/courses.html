@@ -13,8 +13,8 @@
             {% include 'course_form_fields.html' with form=form %}
             <!-- Meeting times left, office hours right -->
             <div class="times-columns">
-                {% include 'meeting_times_fields.html' with title='Meeting Days and Times' prefix='' rows=rows timeErrors=timeErrors %}
-                {% include 'meeting_times_fields.html' with title='Office Hours' prefix='office_' rows=officeRows timeErrors=officeErrors %}
+                {% include 'meeting_times_fields.html' with title='Meeting Days and Times' prefix='' rows=rows timeError=timeError %}
+                {% include 'meeting_times_fields.html' with title='Office Hours' prefix='office_' rows=officeRows timeError=officeError %}
             </div>
         </form>
 
@@ -33,8 +33,8 @@
                     </div>
                     {% include 'course_form_fields.html' with form=editForm %}
                     <div class="times-columns">
-                        {% include 'meeting_times_fields.html' with title='Meeting Days and Times' prefix='' rows=editRows timeErrors=editTimeErrors %}
-                        {% include 'meeting_times_fields.html' with title='Office Hours' prefix='office_' rows=editOfficeRows timeErrors=editOfficeErrors %}
+                        {% include 'meeting_times_fields.html' with title='Meeting Days and Times' prefix='' rows=editRows timeError=editTimeError %}
+                        {% include 'meeting_times_fields.html' with title='Office Hours' prefix='office_' rows=editOfficeRows timeError=editOfficeError %}
                     </div>
                 </form>
                 {% else %}

@@ -43,10 +43,11 @@ DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 # reads & checks the day/time boxes
 # prefix: '' = meeting times, 'office_' = office hrs
 # required: True = at least 1 day must be checked
-# returns rows (1 per day) & error messages
+# returns rows (1 per day) & 1 error message
 def readTimes(request, prefix, required):
     rows = []
-    errors = []
+    # 1 error message, '' = no problems
+    error = ''
     daysPicked = 0
 
     for day in DAYS:
@@ -59,18 +60,21 @@ def readTimes(request, prefix, required):
 
         if checked:
             daysPicked = daysPicked + 1
+            # empty time box, saves the message
             if start == '' or end == '':
-                errors.append(day + ' needs a start time and an end time.')
+                error = day + ' needs a start time and an end time.'
             # 24 hr "HH:MM" text compares like times
             elif end <= start:
-                errors.append(day + ': the end time must be after the start time.')
+                error = day + ': the end time must be after the start time.'
 
         rows.append({'day': day, 'checked': checked, 'start': start, 'end': end})
 
+    # no day checked, saves the message
     if required and daysPicked == 0:
-        errors.append('Pick at least one meeting day.')
+        error = 'Pick at least one meeting day.'
 
-    return rows, errors
+    # returns rows & the error ('' if all ok)
+    return rows, error
 
 
 # turns saved times into day rows, fills the edit form
@@ -130,10 +134,11 @@ def coursesPage(request, courseId=None):
     # Add clicked: saves only if form, times & office hrs are valid
     if request.method == 'POST':
         form = CourseForm(request.POST)
-        rows, timeErrors = readTimes(request, '', True)
-        officeRows, officeErrors = readTimes(request, 'office_', False)
+        rows, timeError = readTimes(request, '', True)
+        officeRows, officeError = readTimes(request, 'office_', False)
 
-        if form.is_valid() and len(timeErrors) == 0 and len(officeErrors) == 0:
+        # '' = no error
+        if form.is_valid() and timeError == '' and officeError == '':
             # commit=False: builds without saving, sets owner first
             course = form.save(commit=False)
             course.user = request.user
@@ -146,16 +151,16 @@ def coursesPage(request, courseId=None):
     else:
         form = CourseForm()
         rows = savedRows([])
-        timeErrors = []
+        timeError = ''
         officeRows = savedRows([])
-        officeErrors = []
+        officeError = ''
 
     return render(request, 'courses.html', {
         'form': form,
         'rows': rows,
-        'timeErrors': timeErrors,
+        'timeError': timeError,
         'officeRows': officeRows,
-        'officeErrors': officeErrors,
+        'officeError': officeError,
         'courses': courses,
         'selected': selected,
         'selectedTimes': selectedTimes,
@@ -174,10 +179,10 @@ def courseEditPage(request, courseId):
     # prefix: keeps ids separate from the Add Course box
     if request.method == 'POST':
         editForm = CourseForm(request.POST, instance=course, prefix='edit')
-        editRows, editTimeErrors = readTimes(request, '', True)
-        editOfficeRows, editOfficeErrors = readTimes(request, 'office_', False)
+        editRows, editTimeError = readTimes(request, '', True)
+        editOfficeRows, editOfficeError = readTimes(request, 'office_', False)
 
-        if editForm.is_valid() and len(editTimeErrors) == 0 and len(editOfficeErrors) == 0:
+        if editForm.is_valid() and editTimeError == '' and editOfficeError == '':
             editForm.save()
 
             # replaces old times w/ new ones
@@ -189,22 +194,22 @@ def courseEditPage(request, courseId):
     else:
         editForm = CourseForm(instance=course, prefix='edit')
         editRows = savedRows(MeetingTime.objects.filter(course=course))
-        editTimeErrors = []
+        editTimeError = ''
         editOfficeRows = savedRows(OfficeHour.objects.filter(course=course))
-        editOfficeErrors = []
+        editOfficeError = ''
 
     return render(request, 'courses.html', {
         # Add Course box stays empty
         'form': CourseForm(),
         'rows': savedRows([]),
-        'timeErrors': [],
+        'timeError': '',
         'officeRows': savedRows([]),
-        'officeErrors': [],
+        'officeError': '',
         'editForm': editForm,
         'editRows': editRows,
-        'editTimeErrors': editTimeErrors,
+        'editTimeError': editTimeError,
         'editOfficeRows': editOfficeRows,
-        'editOfficeErrors': editOfficeErrors,
+        'editOfficeError': editOfficeError,
         'courses': courses,
         'selected': course,
         'selectedTimes': MeetingTime.objects.filter(course=course).order_by('id'),
