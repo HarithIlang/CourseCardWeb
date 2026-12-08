@@ -81,7 +81,7 @@ main {
 }
 
 /* Shared layouts and cards */
-.details-panel, .courses-list, .form-row, .course-card-info, .details-professor, .detail-group {
+.details-panel, .courses-list, .form-grid p, .course-card-info, .details-professor, .detail-group {
     display: flex;
     flex-direction: column;
 }
@@ -135,7 +135,7 @@ main {
 }
 
 /* Form fields */
-.form-row input {
+.form-grid p input {
     border: 1px solid #d1d5db;
     border-radius: 6px;
 }
@@ -146,26 +146,40 @@ main {
     gap: 10px 12px;
 }
 
-.form-row {
+.form-grid p {
     width: 45%;
     flex-grow: 1;
 }
 
-.form-row label {
+.form-grid p label {
     font-size: var(--text-small);
     font-weight: bold;
     color: #4b5563;
     margin-bottom: 4px;
 }
 
-.form-row input {
+.form-grid p input {
     padding: 7px 8px;
     font-size: var(--text-normal);
 }
 
-.form-row input:hover {
+.form-grid p input:hover {
     border-color: #1f2937;
     box-shadow: 0 0 0 1px #1f2937;
+}
+
+/* Errors from form.as_p: red, no bullet, full width above the box */
+.form-grid .errorlist {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: #b91c1c;
+    font-size: var(--text-small);
+}
+
+.form-grid p {
+    margin: 0;
 }
 
 .form-error {
@@ -403,7 +417,7 @@ main {
         grid-row: 3 / 4;
     }
 
-    .form-row {
+    .form-grid p {
         width: 100%;
     }
 
