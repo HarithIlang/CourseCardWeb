@@ -11,7 +11,7 @@
 
 ## Team
 
-- **Harith** ([HarithIlang](https://github.com/HarithIlang)): project setup, the course table, sign up, log in and log out, the welcome page, the Today page, the top bar and the placeholder pages.
+- **Harith** ([HarithIlang](https://github.com/HarithIlang)): project setup, the course table, sign up, log in and log out, the welcome page, the Today page, the top bar, the placeholder pages and the check that each typed time is a real time (toTime in views.py).
 - **Stefanos** ([StefA2001](https://github.com/StefA2001)): the Courses page (adding, viewing, editing and deleting courses, the meeting days and times and office hours boxes, and their checks (readTimes in views.py)).
 
 ## Built with
@@ -23,10 +23,11 @@ Python 3.14, Django 6.1.3 and a SQLite database. The pages are HTML and CSS, wit
 | File or folder | What it holds |
 |---|---|
 | `coursecardwebapp/models.py` | The database tables: courses, their meeting times and office hours |
-| `coursecardwebapp/views.py` | One function per page |
+| `coursecardwebapp/views.py` | One function per page, plus `readTimes`, which checks the day and time boxes before a course is saved |
 | `coursecardwebapp/urls.py` | Which address opens which page |
-| `coursecardwebapp/forms.py` | The course form and its checks |
+| `coursecardwebapp/forms.py` | The course form: the boxes for code, name, building, room, professor and office |
 | `templates/` | The HTML pages (`base.html` is the layout every page shares) |
+| `templates/courses.html` | The Courses page. Its boxes come from `course_form_fields.html` and `meetingTimesFields.html` |
 | `static/css/style.css` | The look of every page |
 | `coursecardwebproj/settings.py` | Project settings: apps, database, time zone and the log in pages |
 
@@ -65,10 +66,10 @@ python --version
 
 - If it says **Python 3.12, 3.13, 3.14 or 3.15**, you are done. Go to Step 2.
 - If it says "Python was not found", opens the Microsoft Store, or shows a number lower than 3.12, install Python:
-    1. Go to https://www.python.org/downloads/release/python-31410/ (Python 3.14.10, the newest 3.14 release. The project was built with Python 3.14).
+    1. Go to https://www.python.org/downloads/release/python-31411/ (Python 3.14.11, the newest 3.14 release on Dec 8, 2026. The project was built with Python 3.14).
     2. Scroll to the Files table, click **Windows installer (64-bit)**, and run it.
     3. On the first screen, tick the box at the bottom that says **Add python.exe to PATH**. Then click **Install Now**. (This box is how VS Code finds Python later.)
-    4. Close the black window, open a new one, and run `python --version` again. You should see `Python 3.14.10`.
+    4. Close the black window, open a new one, and run `python --version` again. You should see `Python 3.14.11`.
 
 ---
 
@@ -171,7 +172,7 @@ Your database starts empty, so make an account first. It only lives on your own 
 
 1. Click **Sign up**, pick a username and a password, and click **Sign up**. Then log in with them.
 2. You land on the **Today** page. It stays empty until you add courses.
-3. Click **Courses** in the top bar. Fill in the **Add Course** box and click **Add**. Add a course that meets today to see it on the Today page.
+3. Click **Courses** in the top bar. Fill in the **Add Course** box, tick the days the class meets, type a start and an end time for each of those days, and click **Add**. If no day is ticked, or a time is missing or wrong, the box shows "Check the days and times." Add a course that meets today to see it on the Today page.
 4. Click a course to see its details, or use its **Edit** and **Delete** buttons.
 
 The **Calendar** tab and the **Forgot your password?** link open "Coming soon" pages. They are not built yet.
