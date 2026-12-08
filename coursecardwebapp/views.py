@@ -44,6 +44,14 @@ def signup_page(request):
 DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 
+# turns text like '09:05' into a time, None if it is not a real time like 'abc'
+def toTime(text):
+    try:
+        return datetime.strptime(text, '%H:%M').time()
+    except ValueError:
+        return None
+
+
 # reads the day and time boxes the user filled in and checks them before saving
 # office: True = office hours boxes, False = meeting time boxes
 # required: True = at least 1 day must be checked
@@ -76,8 +84,11 @@ def readTimes(request, office, required):
             # empty time box
             if start == '' or end == '':
                 timesValid = False
+            # not a real time, like 'abc'
+            elif toTime(start) is None or toTime(end) is None:
+                timesValid = False
             # end time must be after the start time
-            elif end <= start:
+            elif toTime(end) <= toTime(start):
                 timesValid = False
 
         rows.append({'day': day, 'checked': checked, 'start': start, 'end': end})
