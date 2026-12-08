@@ -40,7 +40,7 @@ def signup_page(request):
 DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 
-# reads & checks the day/time boxes (meeting_times_fields.html)
+# reads & checks the day/time boxes
 # prefix: '' = meeting times, 'office_' = office hrs
 # required: True = at least 1 day must be checked
 # returns rows (1 per day) & error messages
@@ -163,7 +163,7 @@ def coursesPage(request, courseId=None):
     })
 
 
-# Courses page w/ this courses card as an edit form
+# Same page as get courses, but this courses card opens up into a form so it can be changed
 @login_required
 def courseEditPage(request, courseId):
     # owner only, else 404
