@@ -4,11 +4,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">   {# fits the page to phone screens #}
     <title>CourseCard</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
 <body>
     <header>
         {% if user.is_authenticated %}
@@ -17,11 +19,13 @@
             {# 'course' in page matches courses, course_details and course_edit, so the Courses tab stays underlined #}
             {% with page=request.resolver_match.url_name %}
                 <strong>CourseCard</strong>
+
                 <nav>
                     <a href="{% url 'today' %}"{% if page == 'today' %} class="active"{% endif %}>Today</a>
                     <a href="{% url 'courses' %}"{% if 'course' in page %} class="active"{% endif %}>Courses</a>
                     <a href="{% url 'calendar' %}"{% if page == 'calendar' %} class="active"{% endif %}>Calendar</a>
                 </nav>
+                
                 <div class="header-right">
                     <span>{{ user.username }}</span>
                     {# Django only accepts a POST for logging out, so this is a form with a button, not a link #}

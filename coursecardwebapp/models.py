@@ -19,25 +19,39 @@ class Course(models.Model):
         return self.code    # how a course is named on the admin page, like 'CSC 226'
 
 
-# One row for each day a course meets, so every day can have its own start and end time.
-# A course that meets Tue 9:05 to 10:20 and Thu 2:30 to 4:20 has two rows.
+#---Different times Fix---
+
+# MeetingTime table
 class MeetingTime(models.Model):
-    course = models.ForeignKey(Course, on_delete=models.CASCADE)   # deleting a course deletes its meeting times
-    day = models.CharField(max_length=3)                            # 'Mon', 'Tue' ... 'Sat'
+    #columns
     startTime = models.TimeField()
     endTime = models.TimeField()
 
+    #  Setting foreign key & deleting a Course deletes its meeting times
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+
+    # char day max 3 letters "Mon, Tue, Wed"
+    day = models.CharField(max_length=3)
+
+    #Return course code and day
     def __str__(self):
         return self.course.code + ' ' + self.day
 
 
-# One row for each day the professor has office hours, the same way as MeetingTime.
-# Office hours are optional, so a course can have no rows here.
+# office-hours & day Table (optional input)
 class OfficeHour(models.Model):
-    course = models.ForeignKey(Course, on_delete=models.CASCADE)   # deleting a course deletes its office hours
-    day = models.CharField(max_length=3)                            # 'Mon', 'Tue' ... 'Sat'
+
+    # columns
     startTime = models.TimeField()
     endTime = models.TimeField()
 
+    #  Setting foreign key & deleting a Course deletes its office hrs times
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+
+    # char day max 3 letters "Mon, Tue, Wed"
+    day = models.CharField(max_length=3)
+
+
+    #returns course code, office hours and the day
     def __str__(self):
         return self.course.code + ' office hours ' + self.day

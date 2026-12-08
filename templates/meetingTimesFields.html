@@ -1,0 +1,19 @@
+<!-- Day/time boxes one line per day. used for meeting times and office hours -->
+<!-- title, prefix, rows, timesValid come from the include in courses.html -->
+<div class="meeting-times">
+    <span class="form-label">{{ title }}</span>
+    {% if not timesValid %}
+        <p class="form-error">Check the days and times.</p>
+    {% endif %}
+    {% for row in rows %}
+        <div class="meeting-time-row">
+            <label class="meeting-day">
+                <input type="checkbox" name="{{ prefix }}day_{{ row.day }}" {% if row.checked %}checked{% endif %}>
+                {{ row.day }}
+            </label>
+            <input type="time" class="time-input" name="{{ prefix }}start_{{ row.day }}" value="{{ row.start }}" aria-label="{{ title }}, {{ row.day }} start time">
+            <span>to</span>
+            <input type="time" class="time-input" name="{{ prefix }}end_{{ row.day }}" value="{{ row.end }}" aria-label="{{ title }}, {{ row.day }} end time">
+        </div>
+    {% endfor %}
+</div>
