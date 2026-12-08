@@ -103,7 +103,7 @@ def saveOfficeHours(course, rows):
             OfficeHour(course=course, day=row['day'], startTime=row['start'], endTime=row['end']).save()
 
 
-# student's courses, newest first & their meeting times
+# students courses, newest first & their meeting times
 def getCourses(user):
     courses = Course.objects.filter(user=user).order_by('-id')
 
@@ -163,7 +163,7 @@ def coursesPage(request, courseId=None):
     })
 
 
-# Courses page w/ this course's card as an edit form
+# Courses page w/ this courses card as an edit form
 @login_required
 def courseEditPage(request, courseId):
     # owner only, else 404
@@ -213,7 +213,7 @@ def courseEditPage(request, courseId):
     })
 
 
-# deletes on POST only, so a link can't delete
+# deletes on POST only, so a link cannot delete
 @login_required
 def courseDelete(request, courseId):
     # owner only, else 404
