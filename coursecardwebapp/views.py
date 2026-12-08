@@ -73,7 +73,7 @@ def readTimes(request, prefix, required):
     return rows, errors
 
 
-# saved times -> day rows, fills the edit form
+# turns saved times into day rows, fills the edit form
 # no times = all days empty (Add Course box)
 def savedRows(times):
     rows = []
@@ -103,7 +103,7 @@ def saveOfficeHours(course, rows):
             OfficeHour(course=course, day=row['day'], startTime=row['start'], endTime=row['end']).save()
 
 
-# students courses, newest first & their meeting times
+# students courses filter decending order & their meeting times
 def getCourses(user):
     courses = Course.objects.filter(user=user).order_by('-id')
 
